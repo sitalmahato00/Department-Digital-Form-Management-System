@@ -15,7 +15,7 @@ import api from '@/lib/api'
 import type { ApiResponse } from '@/types'
 
 const itemSchema = z.object({
-  problem_description: z.string().min(1, 'Required'),
+  problem_description: z.string().optional(),
   estimated_cost: z.number().optional(),
   approved_cost: z.number().optional(),
 })
