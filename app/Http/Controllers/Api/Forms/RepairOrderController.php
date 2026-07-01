@@ -41,7 +41,7 @@ class RepairOrderController extends Controller
                 'department_id' => 'required|exists:departments,id',
                 'equipment_name' => 'required|string|max:255',
                 'shree' => 'nullable|string|max:255',
-                'problem_description' => 'required|string',
+                'problem_description' => 'nullable|string',
                 'estimated_cost' => 'nullable|numeric|min:0',
                 'remarks' => 'nullable|string',
                 'status' => 'nullable|string|in:draft,submitted',
@@ -49,7 +49,7 @@ class RepairOrderController extends Controller
                 'recommender_name' => 'nullable|string|max:255',
                 'approver_name' => 'nullable|string|max:255',
                 'items' => 'nullable|array',
-                'items.*.problem_description' => 'required|string',
+                'items.*.problem_description' => 'nullable|string',
                 'items.*.estimated_cost' => 'nullable|numeric|min:0',
                 'items.*.approved_cost' => 'nullable|numeric|min:0',
             ]);
