@@ -14,7 +14,7 @@ export function StatCard({ title, value, icon: Icon, color = 'text-primary', onC
       onClick={onClick}
       className="stat-card flex items-center gap-4 cursor-pointer"
     >
-      <div className={`flex h-12 w-12 items-center justify-center rounded-lg bg-opacity-10 ${color} bg-current`}>
+      <div className="flex h-12 w-12 items-center justify-center">
         <Icon className={`h-6 w-6 ${color}`} />
       </div>
       <div>

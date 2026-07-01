@@ -40,8 +40,6 @@ const en: Record<string, string> = {
   'dashboard.quickActions': 'Quick Actions',
   'dashboard.newMaterialRequest': 'New Material Request',
   'dashboard.newRepairOrder': 'New Repair Order',
-  'dashboard.goToApprovals': 'Go to Approvals',
-  'dashboard.goToReports': 'Go to Reports',
   'dashboard.goToSettings': 'Go to Settings',
 
   'materialRequest.title': 'Material Requests',

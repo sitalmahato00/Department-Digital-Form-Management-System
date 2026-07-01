@@ -122,20 +122,7 @@ export function DashboardPage() {
                 <Wrench className="h-4 w-4" />
                 {t('dashboard.newRepairOrder')}
               </button>
-              <button
-                onClick={() => navigate('/approvals')}
-                className="btn-outline w-full justify-start gap-2"
-              >
-                <ClipboardCheck className="h-4 w-4" />
-                {t('dashboard.goToApprovals')}
-              </button>
-              <button
-                onClick={() => navigate('/reports')}
-                className="btn-outline w-full justify-start gap-2"
-              >
-                <BarChart3 className="h-4 w-4" />
-                {t('dashboard.goToReports')}
-              </button>
+
             </div>
           </div>
 

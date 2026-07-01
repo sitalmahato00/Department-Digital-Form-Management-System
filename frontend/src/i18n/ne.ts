@@ -40,8 +40,6 @@ const ne: Record<string, string> = {
   'dashboard.quickActions': 'द्रुत कार्यहरू',
   'dashboard.newMaterialRequest': 'नयाँ माग फाराम',
   'dashboard.newRepairOrder': 'नयाँ मर्मत आदेश',
-  'dashboard.goToApprovals': 'स्वीकृतिहरूमा जानुहोस्',
-  'dashboard.goToReports': 'प्रतिवेदनहरूमा जानुहोस्',
   'dashboard.goToSettings': 'सेटिङ्गहरूमा जानुहोस्',
 
   'materialRequest.title': 'माग फारामहरू',
