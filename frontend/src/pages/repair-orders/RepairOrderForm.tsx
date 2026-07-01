@@ -113,7 +113,9 @@ export function RepairOrderForm() {
 
   const submitMutation = useMutation({
     mutationFn: (data: FormData) =>
-      repairOrderService.create({ ...data, status: 'submitted' }),
+      isEdit
+        ? repairOrderService.update(Number(id), { ...data, status: 'submitted' })
+        : repairOrderService.create({ ...data, status: 'submitted' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['repair-orders'] })
       navigate('/repair-orders')

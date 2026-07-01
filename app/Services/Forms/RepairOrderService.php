@@ -12,7 +12,7 @@ class RepairOrderService
     public function getAll(array $filters = [])
     {
         $query = RepairOrder::with(['user', 'department', 'items', 'approvals.user'])
-            ->orderBy('created_at', 'desc');
+            ->orderBy('updated_at', 'desc');
 
         if (!empty($filters['search'])) $query->search($filters['search']);
         if (!empty($filters['status'])) $query->byStatus($filters['status']);
@@ -84,6 +84,7 @@ class RepairOrderService
                 'shree' => $data['shree'] ?? $order->shree,
                 'problem_description' => $data['items'][0]['problem_description'] ?? ($data['problem_description'] ?? $order->problem_description),
                 'estimated_cost' => $data['items'][0]['estimated_cost'] ?? ($data['estimated_cost'] ?? $order->estimated_cost),
+                'status' => $data['status'] ?? $order->status,
                 'remarks' => $data['remarks'] ?? $order->remarks,
                 'presenter_name' => $data['presenter_name'] ?? $order->presenter_name,
                 'recommender_name' => $data['recommender_name'] ?? $order->recommender_name,

@@ -110,7 +110,9 @@ export function MaterialOrderForm() {
 
   const submitMutation = useMutation({
     mutationFn: (data: FormData) =>
-      materialRequestService.create({ ...data, status: 'submitted' }),
+      isEdit
+        ? materialRequestService.update(Number(id), { ...data, status: 'submitted' })
+        : materialRequestService.create({ ...data, status: 'submitted' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-requests'] })
       navigate('/material-requests')

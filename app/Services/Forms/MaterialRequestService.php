@@ -34,7 +34,7 @@ class MaterialRequestService
     public function getAll(array $filters = [])
     {
         $query = MaterialRequest::with(['user', 'department', 'items', 'approvals.user'])
-            ->orderBy('created_at', 'desc');
+            ->orderBy('updated_at', 'desc');
 
         if (!empty($filters['search'])) $query->search($filters['search']);
         if (!empty($filters['status'])) $query->byStatus($filters['status']);
@@ -96,6 +96,7 @@ class MaterialRequestService
             $request->update(array_merge([
                 'date_bs' => $data['date_bs'] ?? $request->date_bs,
                 'department_id' => $data['department_id'] ?? $request->department_id,
+                'status' => $data['status'] ?? $request->status,
                 'remarks' => $data['remarks'] ?? $request->remarks,
             ], $this->extractFormFields($data)));
 
