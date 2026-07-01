@@ -56,7 +56,7 @@ export function RepairOrderForm() {
     enabled: isEdit,
   })
 
-  const { register, handleSubmit, setValue, getValues, watch, control, formState: { errors }, reset } = useForm<FormData>({
+  const { register, handleSubmit, setValue, watch, control, formState: { errors }, reset } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date_bs: '',
@@ -72,6 +72,7 @@ export function RepairOrderForm() {
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' })
+  const formValues = watch()
 
   useEffect(() => {
     if (formData) {
@@ -128,7 +129,7 @@ export function RepairOrderForm() {
   const handleChange = useCallback((field: string, value: any) => {
     if (field.startsWith('items.')) {
       const parsed = field.endsWith('estimated_cost') || field.endsWith('approved_cost')
-        ? (value === '' || value === undefined || value === null ? undefined : value === 'NaN' ? undefined : Number(value))
+        ? (() => { const n = Number(value); return (value === '' || value === undefined || value === null || Number.isNaN(n)) ? undefined : n })()
         : value
       setValue(field as any, parsed)
     } else if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
@@ -193,7 +194,7 @@ export function RepairOrderForm() {
 
         <RepairOrderPrintForm
           form={{
-            ...getValues(),
+            ...formValues,
             user: { name: user?.name },
             approvals: [],
           } as any}

@@ -70,7 +70,8 @@ const TF = React.memo(function TF({
   editable: boolean
   onChange?: (field: string, value: any) => void
 }) {
-  const v = value ?? ''
+  const raw = value ?? ''
+  const v = (typeof raw === 'number' && isNaN(raw)) ? '' : raw
   if (editable && multiline) {
     return (
       <textarea
