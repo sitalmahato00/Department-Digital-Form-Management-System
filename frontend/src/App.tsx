@@ -11,11 +11,7 @@ import { MaterialRequestDetail } from '@/pages/material-requests/MaterialRequest
 import { RepairOrderList } from '@/pages/repair-orders/RepairOrderList'
 import { RepairOrderForm } from '@/pages/repair-orders/RepairOrderForm'
 import { RepairOrderDetail } from '@/pages/repair-orders/RepairOrderDetail'
-import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage'
-import { ReportsPage } from '@/pages/reports/ReportsPage'
-import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
-import { AdminDepartmentsPage } from '@/pages/admin/AdminDepartmentsPage'
-import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage'
+import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { ProfilePage } from '@/pages/auth/ProfilePage'
 import { ChangePasswordPage } from '@/pages/auth/ChangePasswordPage'
 import type { ReactNode } from 'react'
@@ -59,11 +55,12 @@ function AppRoutes() {
         <Route path="/repair-orders/create" element={<RepairOrderForm />} />
         <Route path="/repair-orders/:id" element={<RepairOrderDetail />} />
         <Route path="/repair-orders/:id/edit" element={<RepairOrderForm />} />
-        <Route path="/approvals" element={<ApprovalsPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/admin/users" element={<AdminUsersPage />} />
-        <Route path="/admin/departments" element={<AdminDepartmentsPage />} />
-        <Route path="/admin/settings" element={<AdminSettingsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/approvals" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/reports" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/admin/users" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/admin/departments" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/admin/settings" element={<Navigate to="/dashboard" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

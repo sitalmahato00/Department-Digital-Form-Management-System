@@ -39,27 +39,9 @@ class FormManagementSeeder extends Seeder
             Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
         }
 
-        $roles = [
-            'department-user',
-            'department-head',
-        ];
-
-        $rolePermissions = [
-            'department-user' => [
-                'create-material-requests', 'edit-material-requests',
-                'view-material-requests', 'submit-material-requests',
-                'create-repair-orders', 'edit-repair-orders',
-                'view-repair-orders', 'submit-repair-orders',
-            ],
-            'department-head' => Permission::pluck('name')->all(),
-        ];
-
-        foreach ($roles as $roleName) {
-            $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
-            if (isset($rolePermissions[$roleName])) {
-                $role->syncPermissions($rolePermissions[$roleName]);
-            }
-        }
+        // Only one role: department-head (has all permissions)
+        $role = Role::firstOrCreate(['name' => 'department-head', 'guard_name' => 'web']);
+        $role->syncPermissions(Permission::pluck('name')->all());
 
         $departments = [
             ['name' => 'Electrical Engineering', 'name_ne' => 'विद्युत अभियान्त्रिकी', 'code' => 'EE', 'slug' => 'electrical'],
@@ -78,17 +60,6 @@ class FormManagementSeeder extends Seeder
 
         $dept = Department::first();
         $deptId = $dept?->id;
-
-        User::firstOrCreate(
-            ['email' => 'deptuser@mmp.edu.np'],
-            [
-                'name' => 'Department User',
-                'password' => bcrypt('password'),
-                'email_verified_at' => now(),
-                'is_active' => true,
-                'department_id' => $deptId,
-            ]
-        )->assignRole('department-user');
 
         User::firstOrCreate(
             ['email' => 'depthead@mmp.edu.np'],

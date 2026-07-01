@@ -89,7 +89,9 @@ export function RepairOrderDetail() {
       </div>
 
       {/* ── Pixel-perfect paper form (visible on screen + in print) ── */}
-      <RepairOrderPrintForm form={form} />
+      <div className="overflow-x-auto print:overflow-visible">
+        <RepairOrderPrintForm form={form} />
+      </div>
 
       {/* ── Sidebar details (hidden when printing) ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 print:hidden">

@@ -75,6 +75,10 @@ export function MaterialOrderForm() {
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' })
+  // Keep the printed form visually full by rendering a fixed number of rows.
+  // Editable rows come from `fields`; remaining rows are rendered as empty placeholders.
+  const TOTAL_ROWS = 20
+  const totalRowsArray = Array.from({ length: TOTAL_ROWS }, (_, i) => i)
 
   useEffect(() => {
     if (formData) {
@@ -207,44 +211,62 @@ export function MaterialOrderForm() {
               </tr>
             </thead>
             <tbody>
-              {fields.map((field, idx) => (
-                <tr key={field.id} className="border border-gray-400 hover:bg-gray-50">
-                  <td className="border border-gray-400 px-2 py-2 text-center">{idx + 1}</td>
-                  <td className="border border-gray-400 px-2 py-2">
-                    <input
-                      {...register(`items.${idx}.item_description`)}
-                      className="w-full text-xs border-0 p-0 focus:outline-none"
-                      placeholder="मगत विवरण"
-                    />
-                  </td>
-                  <td colSpan={2} className="border border-gray-400 px-2 py-2 text-center">
-                    <input
-                      type="number"
-                      {...register(`items.${idx}.estimated_cost`, { valueAsNumber: true })}
-                      className="w-full text-xs border-0 p-0 text-center focus:outline-none"
-                      placeholder="अनुमानित लागत"
-                    />
-                  </td>
-                  <td className="border border-gray-400 px-2 py-2 text-center">
-                    <input
-                      type="number"
-                      {...register(`items.${idx}.approved_amount`, { valueAsNumber: true })}
-                      disabled={!isDepHead}
-                      className="w-full text-xs border-0 p-0 text-center focus:outline-none disabled:bg-gray-100"
-                      placeholder="स्वीकृत"
-                    />
-                    {fields.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => remove(idx)}
-                        className="text-red-500 hover:text-red-700 print:hidden mt-1 text-xs block w-full"
-                      >
-                        <Trash2 className="h-3 w-3 mx-auto" />
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {totalRowsArray.map((_, idx) => {
+                const field = fields[idx]
+                const isExisting = !!field
+                return (
+                  <tr key={isExisting ? field.id : `empty-${idx}`} className="border border-gray-400 hover:bg-gray-50">
+                    <td className="border border-gray-400 px-2 py-2 text-center">{idx + 1}</td>
+                    <td className="border border-gray-400 px-2 py-2">
+                      {isExisting ? (
+                        <input
+                          {...register(`items.${idx}.item_description`)}
+                          className="w-full text-xs border-0 p-0 focus:outline-none"
+                          placeholder="मगत विवरण"
+                        />
+                      ) : (
+                        <div className="h-6">&nbsp;</div>
+                      )}
+                    </td>
+                    <td colSpan={2} className="border border-gray-400 px-2 py-2 text-center">
+                      {isExisting ? (
+                        <input
+                          type="number"
+                          {...register(`items.${idx}.estimated_cost`, { valueAsNumber: true })}
+                          className="w-full text-xs border-0 p-0 text-center focus:outline-none"
+                          placeholder="अनुमानित लागत"
+                        />
+                      ) : (
+                        <div className="h-6">&nbsp;</div>
+                      )}
+                    </td>
+                    <td className="border border-gray-400 px-2 py-2 text-center">
+                      {isExisting ? (
+                        <>
+                          <input
+                            type="number"
+                            {...register(`items.${idx}.approved_amount`, { valueAsNumber: true })}
+                            disabled={!isDepHead}
+                            className="w-full text-xs border-0 p-0 text-center focus:outline-none disabled:bg-gray-100"
+                            placeholder="स्वीकृत"
+                          />
+                          {fields.length > 1 && idx < fields.length && (
+                            <button
+                              type="button"
+                              onClick={() => remove(idx)}
+                              className="text-red-500 hover:text-red-700 print:hidden mt-1 text-xs block w-full"
+                            >
+                              <Trash2 className="h-3 w-3 mx-auto" />
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <div className="h-6">&nbsp;</div>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

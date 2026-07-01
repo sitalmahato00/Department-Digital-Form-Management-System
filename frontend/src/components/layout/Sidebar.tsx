@@ -1,11 +1,10 @@
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, ClipboardList, Wrench, CheckCircle2,
-  FileText, Settings, Users, Building2, ChevronLeft, LogOut, Languages,
+  LayoutDashboard, ClipboardList, Wrench, Settings,
+  ChevronLeft, LogOut, Languages,
 } from 'lucide-react'
 import { t } from '@/i18n'
 import { useAuth } from '@/stores/auth'
-import { usePermission } from '@/hooks/usePermission'
 import { useLocale } from '@/hooks/useLocale'
 import { cn } from '@/lib/utils'
 
@@ -16,20 +15,13 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { logout } = useAuth()
-  const { isDepartmentHead } = usePermission()
   const { locale, setLocale } = useLocale()
 
   const navItems = [
     { to: '/dashboard', icon: LayoutDashboard, label: 'nav.dashboard' },
     { to: '/material-requests', icon: ClipboardList, label: 'nav.materialRequests' },
     { to: '/repair-orders', icon: Wrench, label: 'nav.repairOrders' },
-    { to: '/approvals', icon: CheckCircle2, label: 'nav.approvals' },
-    { to: '/reports', icon: FileText, label: 'nav.reports' },
-    ...(isDepartmentHead ? [
-      { to: '/admin/users', icon: Users, label: 'nav.users' },
-      { to: '/admin/departments', icon: Building2, label: 'nav.departments' },
-      { to: '/admin/settings', icon: Settings, label: 'nav.settings' },
-    ] : []),
+    { to: '/settings', icon: Settings, label: 'nav.settings' },
   ]
 
   return (

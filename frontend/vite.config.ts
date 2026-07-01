@@ -11,6 +11,15 @@ export default defineConfig({
     },
   },
   server: {
+    // bind to network so websocket can accept HMR connections from the browser
+    host: true,
+    port: 5173,
+    hmr: {
+      // explicitly tell HMR to use ws://localhost:5173
+      protocol: 'ws',
+      host: 'localhost',
+      port: 5173,
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

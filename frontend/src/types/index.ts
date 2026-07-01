@@ -12,6 +12,7 @@ export interface User {
   roles: string[];
   permissions: string[];
   is_active: boolean;
+  two_factor_enabled?: boolean;
   created_at: string;
 }
 
@@ -66,6 +67,9 @@ export interface RepairOrder {
   approved_cost?: number;
   status: FormStatus;
   remarks?: string;
+  presenter_name?: string;
+  recommender_name?: string;
+  approver_name?: string;
   approvals: Approval[];
   created_at: string;
   updated_at: string;

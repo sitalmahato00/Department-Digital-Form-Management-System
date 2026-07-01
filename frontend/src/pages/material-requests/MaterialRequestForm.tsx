@@ -43,7 +43,6 @@ const formSchema = z.object({
   jilli_miti:    z.string().optional(),
   cb_k:          z.boolean().optional(),
   cb_kh:         z.boolean().optional(),
-  form_no:       z.string().optional(),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -78,7 +77,7 @@ export function MaterialRequestForm() {
       bhag_naam: '', bhag_miti: '', bhag_prayojan: '',
       sif_naam: '', sif_miti: '',
       aadesh_miti: '', mal_miti: '', jilli_miti: '',
-      cb_k: false, cb_kh: false, form_no: '४०१',
+      cb_k: false, cb_kh: false,
     },
   })
 
@@ -214,8 +213,18 @@ export function MaterialRequestForm() {
         .mrf-edit .mrf-fb1 { flex:0 0 50%; padding-right:10pt; }
         .mrf-edit .mrf-fb2 { flex:0 0 50%; }
         .mrf-edit .err { color:#dc2626; font-size:8pt; }
+        @media print {
+          @page { size: A4 portrait; margin: 0; }
+          .mrf-edit {
+            width: 210mm; min-height: 297mm;
+            padding: 10mm 14mm 10mm 16mm;
+            margin: 0; box-shadow: none; border: none;
+          }
+          .mrf-fi, .tdi, .mrf-ffi { border-bottom-color: transparent !important; }
+        }
       `}</style>
 
+      <div className="overflow-x-auto print:overflow-visible">
       <div className="mrf-edit">
 
         {/* form number — fillable */}
@@ -433,6 +442,7 @@ export function MaterialRequestForm() {
           </div>
 
         </div>
+      </div>
       </div>
       </form>
     </div>

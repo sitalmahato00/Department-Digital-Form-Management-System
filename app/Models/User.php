@@ -19,6 +19,8 @@ class User extends Authenticatable
         'email',
         'password',
         'is_active',
+        'two_factor_enabled',
+        'two_factor_secret',
         'phone',
         'address',
         'department_id',
@@ -37,6 +39,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 

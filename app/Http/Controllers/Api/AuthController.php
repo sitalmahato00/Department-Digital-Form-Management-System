@@ -25,6 +25,7 @@ class AuthController extends Controller
             'designation' => $user->designation,
             'signature' => $user->signature,
             'is_active' => $user->is_active,
+            'two_factor_enabled' => (bool) $user->two_factor_enabled,
             'created_at' => $user->created_at,
             'roles' => $user->getRoleNames()->toArray(),
             'permissions' => $user->getAllPermissions()->pluck('name')->toArray(),
@@ -129,6 +130,25 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Password changed successfully.',
+        ]);
+    }
+
+    public function toggle2FA(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $enabled = !$user->two_factor_enabled;
+
+        $user->update([
+            'two_factor_enabled' => $enabled,
+            'two_factor_secret' => $enabled ? bin2hex(random_bytes(16)) : null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => $enabled ? 'Two-factor authentication enabled.' : 'Two-factor authentication disabled.',
+            'data' => [
+                'user' => $this->userResponse($user->fresh()),
+            ],
         ]);
     }
 }

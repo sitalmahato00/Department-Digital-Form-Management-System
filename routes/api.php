@@ -19,6 +19,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::put('/user/profile', [AuthController::class, 'updateProfile']);
     Route::post('/user/change-password', [AuthController::class, 'changePassword']);
+    Route::post('/user/toggle-2fa', [AuthController::class, 'toggle2FA']);
 
     Route::prefix('forms')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index']);

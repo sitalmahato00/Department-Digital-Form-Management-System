@@ -12,7 +12,8 @@ interface Props {
   form: MaterialRequest
 }
 
-const MIN_ROWS = 14
+// Keep printed detail forms visually full by rendering this many rows.
+const MIN_ROWS = 20
 
 export function MaterialRequestPrintForm({ form }: Props) {
   const items = form.items ?? []
@@ -50,7 +51,6 @@ export function MaterialRequestPrintForm({ form }: Props) {
           color: #000;
           background: #fff;
           width: 210mm;
-          min-height: 297mm;
           margin: 0 auto;
           padding: 10mm 14mm 10mm 16mm;
           position: relative;
@@ -146,8 +146,13 @@ export function MaterialRequestPrintForm({ form }: Props) {
         }
 
         /* ── Table wrapper — natural height, no stretching ── */
+        /* Allow table wrapper to grow and fill available vertical space in the page
+           but reserve bottom space so the footer is never overlapped. */
         .mrf-table-wrap {
-          flex-shrink: 0;
+          flex: 1 1 auto;
+          display: flex;
+          flex-direction: column;
+          padding-bottom: 80pt; /* reserve footer area */
         }
 
         /* ── Table ── */
@@ -158,6 +163,7 @@ export function MaterialRequestPrintForm({ form }: Props) {
           table-layout: fixed;
           /* Close the bottom edge with a solid border */
           border-bottom: 1px solid #000;
+          height: calc(100% - 80pt); /* leave space for footer */
         }
         .mrf-table th,
         .mrf-table td {
@@ -177,6 +183,11 @@ export function MaterialRequestPrintForm({ form }: Props) {
         /* Fixed row height for body rows — enough for handwriting */
         .mrf-table tbody tr td {
           height: 26pt;
+        }
+
+        /* Ensure the page and root elements have no default margins when printing */
+        @media print {
+          html, body { height: 100%; margin: 0; }
         }
 
         /* Column widths */

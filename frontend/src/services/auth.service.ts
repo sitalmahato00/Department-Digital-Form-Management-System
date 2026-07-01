@@ -28,4 +28,9 @@ export const authService = {
       password_confirmation: newPassword,
     })
   },
+
+  async toggle2FA() {
+    const res = await api.post<ApiResponse<{ user: User }>>('/user/toggle-2fa')
+    return res.data.data.user
+  },
 }

@@ -9,6 +9,7 @@ import { NepaliDatePicker } from '@/components/nepali-date/NepaliDatePicker'
 import { t } from '@/i18n'
 import { useAuth } from '@/stores/auth'
 import { Save, Send, Printer, FileDown, ArrowLeft } from 'lucide-react'
+import { RepairOrderPrintForm } from '@/components/forms/RepairOrderPrintForm'
 import type { Department } from '@/types'
 import api from '@/lib/api'
 import type { ApiResponse } from '@/types'
@@ -19,6 +20,9 @@ const formSchema = z.object({
   equipment_name: z.string().min(1, 'Required'),
   problem_description: z.string().min(1, 'Required'),
   estimated_cost: z.number().optional(),
+  presenter_name: z.string().optional(),
+  recommender_name: z.string().optional(),
+  approver_name: z.string().optional(),
   remarks: z.string().optional(),
 })
 
@@ -53,6 +57,9 @@ export function RepairOrderForm() {
       equipment_name: '',
       problem_description: '',
       estimated_cost: undefined,
+      presenter_name: '',
+      recommender_name: '',
+      approver_name: '',
       remarks: '',
     },
   })
@@ -65,6 +72,9 @@ export function RepairOrderForm() {
         equipment_name: formData.equipment_name,
         problem_description: formData.problem_description,
         estimated_cost: formData.estimated_cost,
+        presenter_name: (formData as any).presenter_name || '',
+        recommender_name: (formData as any).recommender_name || '',
+        approver_name: (formData as any).approver_name || '',
         remarks: formData.remarks || '',
       })
     }
@@ -106,71 +116,33 @@ export function RepairOrderForm() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <div className="card">
-          <div className="card-header">
-            <h2 className="text-lg font-semibold">{t('repairOrder.repairNumber')}</h2>
-          </div>
-          <div className="card-body grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
-              <label className="form-label">{t('repairOrder.date')}</label>
-              <NepaliDatePicker
-                value={watch('date_bs')}
-                onChange={handleDateChange}
-                error={errors.date_bs?.message}
-              />
-            </div>
-            <div>
-              <label className="form-label">{t('repairOrder.department')}</label>
-              <select {...register('department_id', { valueAsNumber: true })} className="form-input">
-                <option value="">Select</option>
-                {departments?.map((d: Department) => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
-              </select>
-              {errors.department_id && <p className="form-error">{errors.department_id.message}</p>}
-            </div>
-            <div>
-              <label className="form-label">{t('materialRequest.applicant')}</label>
-              <input type="text" value={user?.name || ''} className="form-input" disabled />
-            </div>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h2 className="text-lg font-semibold">{t('repairOrder.equipmentName')}</h2>
-          </div>
-          <div className="card-body grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <label className="form-label">{t('repairOrder.equipmentName')}</label>
-              <input {...register('equipment_name')} className="form-input" placeholder="e.g. Desktop Computer" />
-              {errors.equipment_name && <p className="form-error">{errors.equipment_name.message}</p>}
-            </div>
-            <div>
-              <label className="form-label">{t('repairOrder.estimatedCost')}</label>
-              <input type="number" {...register('estimated_cost', { valueAsNumber: true })} className="form-input" placeholder="Rs." />
-            </div>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h2 className="text-lg font-semibold">{t('repairOrder.problemDescription')}</h2>
-          </div>
-          <div className="card-body">
-            <textarea {...register('problem_description')} rows={4} className="form-input" placeholder="Describe the problem..." />
-            {errors.problem_description && <p className="form-error">{errors.problem_description.message}</p>}
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h2 className="text-lg font-semibold">{t('repairOrder.remarks')}</h2>
-          </div>
-          <div className="card-body">
-            <textarea {...register('remarks')} rows={3} className="form-input" />
-          </div>
-        </div>
+        {/* Use the print-style full-page form as the editor. Bind via onChange to react-hook-form. */}
+        <RepairOrderPrintForm
+          form={{
+            date_bs: watch('date_bs'),
+            department_id: watch('department_id'),
+            equipment_name: watch('equipment_name'),
+            problem_description: watch('problem_description'),
+            estimated_cost: watch('estimated_cost'),
+            remarks: watch('remarks'),
+            user: { name: user?.name },
+            approvals: [],
+          } as any}
+          departments={departments}
+          onChange={(field, value) => {
+            // map fields to react-hook-form values
+            if (field === 'date_bs') setValue('date_bs', value)
+            else if (field === 'department_id') setValue('department_id', value)
+            if (field === 'equipment_name') setValue('equipment_name', value)
+            else if (field === 'problem_description') setValue('problem_description', value)
+            else if (field === 'estimated_cost') setValue('estimated_cost', value)
+            else if (field === 'approved_cost') setValue('remarks', value)
+            else if (field === 'presenter_name') setValue('presenter_name', value)
+            else if (field === 'recommender_name') setValue('recommender_name', value)
+            else if (field === 'approver_name') setValue('approver_name', value)
+            else setValue(field as any, value)
+          }}
+        />
 
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => navigate('/repair-orders')} className="btn-secondary">
