@@ -1,10 +1,3 @@
-/**
- * RepairOrderPrintForm
- * Pixel-perfect replica of the official "मर्मत आदेश" paper form.
- * Paper: मनमोहन स्मृति पोलिटेक्निक, हात्तिमुडा, मोरङ
- * Layout: A4 portrait — matches the physical form exactly.
- */
-
 import React from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import type { RepairOrder, Approval, Department } from '@/types'
@@ -12,6 +5,8 @@ import type { RepairOrder, Approval, Department } from '@/types'
 interface Props {
   form: RepairOrder
   onChange?: (field: string, value: any) => void
+  register?: (name: string, options?: any) => any
+  errors?: Record<string, any>
   departments?: Department[]
   onAppendItem?: () => void
   onRemoveItem?: (index: number) => void
@@ -58,10 +53,22 @@ const RO_STYLES = [
   '.ro-print-input:focus { background: rgba(160,0,0,.04); border-bottom-color: #A00000; }',
   '.ro-print-textarea { background: transparent; border: none; outline: none; font-family: inherit; font-size: inherit; color: #000; padding: 2pt; width: 100%; resize: none; display: block; height: 100%; }',
   '.ro-print-textarea:focus { background: rgba(160,0,0,.04); }',
+  '.ro-err { color: #dc2626; font-size: 7pt; display: block; }',
 ].join('\n')
 
+function getErr(errors: Record<string, any> | undefined, path: string): string | undefined {
+  if (!errors) return
+  const parts = path.split('.')
+  let cur: any = errors
+  for (const p of parts) {
+    if (cur == null) return
+    cur = cur[p]
+  }
+  return cur?.message
+}
+
 const TF = React.memo(function TF({
-  value, field, style, multiline, editable, onChange,
+  value, field, style, multiline, editable, onChange, register, error,
 }: {
   value?: string | number | null
   field: string
@@ -69,7 +76,26 @@ const TF = React.memo(function TF({
   multiline?: boolean
   editable: boolean
   onChange?: (field: string, value: any) => void
+  register?: (name: string, options?: any) => any
+  error?: string
 }) {
+  if (editable && register) {
+    const reg = multiline
+      ? { ...register(field), className: 'ro-print-textarea' }
+      : field.endsWith('estimated_cost') || field.endsWith('approved_cost')
+        ? { ...register(field, { setValueAs: (v: string) => v === '' ? undefined : Number(v) }), className: 'ro-print-input' }
+        : { ...register(field), className: 'ro-print-input' }
+    return (
+      <>
+        {multiline ? (
+          <textarea {...reg} style={style} />
+        ) : (
+          <input {...reg} style={style} />
+        )}
+        {error && <span className="ro-err">{error}</span>}
+      </>
+    )
+  }
   const raw = value ?? ''
   const v = (typeof raw === 'number' && isNaN(raw)) ? '' : raw
   if (editable && multiline) {
@@ -96,7 +122,7 @@ const TF = React.memo(function TF({
 })
 
 const DottedField = React.memo(function DottedField({
-  value, field, style, className, editable, onChange,
+  value, field, style, className, editable, onChange, register, error,
 }: {
   value?: string | null
   field: string
@@ -104,7 +130,17 @@ const DottedField = React.memo(function DottedField({
   className?: string
   editable: boolean
   onChange?: (field: string, value: any) => void
+  register?: (name: string, options?: any) => any
+  error?: string
 }) {
+  if (editable && register) {
+    return (
+      <>
+        <input {...register(field)} className={className ?? 'ro-print-input'} style={{ flex: 1, minWidth: '50mm', ...style }} />
+        {error && <span className="ro-err">{error}</span>}
+      </>
+    )
+  }
   const v = value ?? ''
   if (editable) {
     return (
@@ -123,8 +159,8 @@ const DottedField = React.memo(function DottedField({
   )
 })
 
-export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem, onRemoveItem, itemsCount }: Props) {
-  const isEditable = !!onChange
+export function RepairOrderPrintForm({ form, onChange, register, errors, departments, onAppendItem, onRemoveItem, itemsCount }: Props) {
+  const isEditable = !!(onChange || register)
 
   const recommender = form.approvals?.find(
     (a: Approval) => a.role === 'department_head' || a.role === 'supervisor'
@@ -155,6 +191,8 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
             value={(form as any).shree ?? form.department?.name}
             editable={isEditable}
             onChange={onChange}
+            register={register}
+            error={getErr(errors, 'shree')}
             className="ro-dotted-fill"
             style={{ flex: 1, minWidth: '80mm' }}
           />
@@ -170,6 +208,8 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
             value={form.equipment_name}
             editable={isEditable}
             onChange={onChange}
+            register={register}
+            error={getErr(errors, 'equipment_name')}
             className="ro-yase-fill"
             style={{ flex: 1, minWidth: '60mm' }}
           />
@@ -211,13 +251,13 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
                           )}
                         </td>
                         <td className="col-desc">
-                          <TF field={`items.${idx}.problem_description`} value={item.problem_description} multiline editable={isEditable} onChange={onChange} style={{ width: '100%', height: rowHeight - 8 }} />
+                          <TF field={`items.${idx}.problem_description`} value={item.problem_description} multiline editable={isEditable} onChange={onChange} register={register} error={getErr(errors, `items.${idx}.problem_description`)} style={{ width: '100%', height: rowHeight - 8 }} />
                         </td>
                         <td className="col-est" style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                          <TF field={`items.${idx}.estimated_cost`} value={item.estimated_cost} editable={isEditable} onChange={onChange} style={{ textAlign: 'center', width: '100%' }} />
+                          <TF field={`items.${idx}.estimated_cost`} value={item.estimated_cost} editable={isEditable} onChange={onChange} register={register} error={getErr(errors, `items.${idx}.estimated_cost`)} style={{ textAlign: 'center', width: '100%' }} />
                         </td>
                         <td className="col-appd" style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                          <TF field={`items.${idx}.approved_cost`} value={item.approved_cost} editable={isEditable} onChange={onChange} style={{ textAlign: 'center', width: '100%' }} />
+                          <TF field={`items.${idx}.approved_cost`} value={item.approved_cost} editable={isEditable} onChange={onChange} register={register} error={getErr(errors, `items.${idx}.approved_cost`)} style={{ textAlign: 'center', width: '100%' }} />
                         </td>
                       </tr>
                     )
@@ -241,19 +281,19 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
           <div className="ro-footer-col">
             <span className="ro-footer-label">पेश गर्ने :– </span>
             <span className="ro-footer-name">
-              <TF field="presenter_name" value={form.presenter_name ?? form.user?.name} editable={isEditable} onChange={onChange} />
+              <TF field="presenter_name" value={form.presenter_name ?? form.user?.name} editable={isEditable} onChange={onChange} register={register} error={getErr(errors, 'presenter_name')} />
             </span>
           </div>
           <div className="ro-footer-col">
             <span className="ro-footer-label">सिफारिश गर्ने :– </span>
             <span className="ro-footer-name">
-              <TF field="recommender_name" value={form.recommender_name ?? recommender?.user?.name} editable={isEditable} onChange={onChange} />
+              <TF field="recommender_name" value={form.recommender_name ?? recommender?.user?.name} editable={isEditable} onChange={onChange} register={register} error={getErr(errors, 'recommender_name')} />
             </span>
           </div>
           <div className="ro-footer-col">
             <span className="ro-footer-label">सदर गर्ने :– </span>
             <span className="ro-footer-name">
-              <TF field="approver_name" value={form.approver_name ?? approver?.user?.name} editable={isEditable} onChange={onChange} />
+              <TF field="approver_name" value={form.approver_name ?? approver?.user?.name} editable={isEditable} onChange={onChange} register={register} error={getErr(errors, 'approver_name')} />
             </span>
           </div>
         </div>
