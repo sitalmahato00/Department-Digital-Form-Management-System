@@ -6,14 +6,17 @@
  */
 
 import { useState } from 'react'
-import type { MaterialRequest, MaterialRequestItem } from '@/types'
+import type { MaterialRequest } from '@/types'
 
 interface Props {
   form: MaterialRequest
 }
 
+const TABLE_HEIGHT_PT = 420
+
 export function MaterialRequestPrintForm({ form }: Props) {
   const items = form.items ?? []
+  const eachRowHeight = items.length > 0 ? Math.floor(TABLE_HEIGHT_PT / items.length) : TABLE_HEIGHT_PT
 
   const [bhagNaam,     setBhagNaam]     = useState(form.bhag_naam ?? '')
   const [bhagMiti,     setBhagMiti]     = useState(form.bhag_miti ?? '')
@@ -173,9 +176,11 @@ export function MaterialRequestPrintForm({ form }: Props) {
           line-height: 1.3;
         }
 
-        /* Fixed row height for body rows — enough for handwriting */
+        /* Dynamic row height — set per row inline via style */
         .mrf-table tbody tr td {
-          height: 26pt;
+          padding: 1.5pt 3pt;
+          vertical-align: middle;
+          overflow: hidden;
         }
 
         /* Ensure the page and root elements have no default margins when printing */
@@ -350,17 +355,23 @@ export function MaterialRequestPrintForm({ form }: Props) {
               </tr>
             </thead>
             <tbody>
-              {items.map((item, idx) => (
-                <tr key={idx}>
-                  <td className="mc1">{idx + 1}</td>
-                  <td className="mc2">{item.category ?? '-'}</td>
-                  <td className="mc3">{item.item_name}</td>
-                  <td className="mc4">{item.specification ?? ''}</td>
-                  <td className="mc5">{item.unit ?? ''}</td>
-                  <td className="mc6">{item.quantity}</td>
-                  <td className="mc7">{item.remarks ?? ''}</td>
+              {items.length === 0 ? (
+                <tr style={{ height: TABLE_HEIGHT_PT }}>
+                  <td colSpan={7} />
                 </tr>
-              ))}
+              ) : (
+                items.map((item, idx) => (
+                  <tr key={idx} style={{ height: eachRowHeight }}>
+                    <td className="mc1">{idx + 1}</td>
+                    <td className="mc2">{item.category ?? '-'}</td>
+                    <td className="mc3">{item.item_name}</td>
+                    <td className="mc4">{item.specification ?? ''}</td>
+                    <td className="mc5">{item.unit ?? ''}</td>
+                    <td className="mc6">{item.quantity}</td>
+                    <td className="mc7">{item.remarks ?? ''}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
