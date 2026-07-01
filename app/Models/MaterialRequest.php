@@ -15,10 +15,17 @@ class MaterialRequest extends Model
     protected $fillable = [
         'request_number', 'date_bs', 'date_ad', 'user_id',
         'department_id', 'status', 'remarks',
+        'shree', 'form_no', 'bhag_no', 'fiscal_year',
+        'jensi', 'khata_pana_no',
+        'bhag_naam', 'bhag_miti', 'bhag_prayojan',
+        'sif_naam', 'sif_miti', 'aadesh_miti',
+        'mal_miti', 'jilli_miti', 'cb_k', 'cb_kh',
     ];
 
     protected $casts = [
         'date_ad' => 'date',
+        'cb_k' => 'boolean',
+        'cb_kh' => 'boolean',
     ];
 
     protected static function boot()

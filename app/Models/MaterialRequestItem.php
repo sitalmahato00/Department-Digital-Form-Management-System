@@ -10,7 +10,7 @@ class MaterialRequestItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'material_request_id', 'item_name', 'specification',
+        'material_request_id', 'item_name', 'category', 'specification',
         'unit', 'quantity', 'remarks',
     ];
 

@@ -60,6 +60,68 @@ const RO_STYLES = [
   '.ro-print-textarea:focus { background: rgba(160,0,0,.04); }',
 ].join('\n')
 
+const TF = React.memo(function TF({
+  value, field, style, multiline, editable, onChange,
+}: {
+  value?: string | number | null
+  field: string
+  style?: React.CSSProperties
+  multiline?: boolean
+  editable: boolean
+  onChange?: (field: string, value: any) => void
+}) {
+  const v = value ?? ''
+  if (editable && multiline) {
+    return (
+      <textarea
+        className="ro-print-textarea"
+        value={String(v)}
+        onChange={e => onChange?.(field, e.target.value)}
+        style={style}
+      />
+    )
+  }
+  if (editable) {
+    return (
+      <input
+        className="ro-print-input"
+        value={String(v)}
+        onChange={e => onChange?.(field, e.target.value)}
+        style={style}
+      />
+    )
+  }
+  return <span style={style}>{String(v)}</span>
+})
+
+const DottedField = React.memo(function DottedField({
+  value, field, style, className, editable, onChange,
+}: {
+  value?: string | null
+  field: string
+  style?: React.CSSProperties
+  className?: string
+  editable: boolean
+  onChange?: (field: string, value: any) => void
+}) {
+  const v = value ?? ''
+  if (editable) {
+    return (
+      <input
+        className="ro-print-input"
+        value={v}
+        onChange={e => onChange?.(field, e.target.value)}
+        style={{ flex: 1, minWidth: '50mm', ...style }}
+      />
+    )
+  }
+  return (
+    <span className={className ?? 'ro-dotted-fill'} style={style}>
+      {v}
+    </span>
+  )
+})
+
 export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem, onRemoveItem, itemsCount }: Props) {
   const isEditable = !!onChange
 
@@ -72,70 +134,6 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
 
   const items = (form as any).items || []
   const count = itemsCount ?? items.length ?? 1
-
-  const TF = ({
-    value,
-    field,
-    style,
-    multiline,
-  }: {
-    value?: string | number | null
-    field: string
-    style?: React.CSSProperties
-    multiline?: boolean
-  }) => {
-    const v = value ?? ''
-    if (isEditable && multiline) {
-      return (
-        <textarea
-          className="ro-print-textarea"
-          defaultValue={String(v)}
-          onChange={e => onChange!(field, e.target.value)}
-          style={style}
-        />
-      )
-    }
-    if (isEditable) {
-      return (
-        <input
-          className="ro-print-input"
-          defaultValue={String(v)}
-          onChange={e => onChange!(field, e.target.value)}
-          style={style}
-        />
-      )
-    }
-    return <span style={style}>{String(v)}</span>
-  }
-
-  const DottedField = ({
-    value,
-    field,
-    style,
-    className,
-  }: {
-    value?: string | null
-    field: string
-    style?: React.CSSProperties
-    className?: string
-  }) => {
-    const v = value ?? ''
-    if (isEditable) {
-      return (
-        <input
-          className="ro-print-input"
-          defaultValue={v}
-          onChange={e => onChange!(field, e.target.value)}
-          style={{ flex: 1, minWidth: '50mm', ...style }}
-        />
-      )
-    }
-    return (
-      <span className={className ?? 'ro-dotted-fill'} style={style}>
-        {v}
-      </span>
-    )
-  }
 
   return (
     <>
@@ -154,6 +152,8 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
           <DottedField
             field="shree"
             value={(form as any).shree ?? form.department?.name}
+            editable={isEditable}
+            onChange={onChange}
             className="ro-dotted-fill"
             style={{ flex: 1, minWidth: '80mm' }}
           />
@@ -167,6 +167,8 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
           <DottedField
             field="equipment_name"
             value={form.equipment_name}
+            editable={isEditable}
+            onChange={onChange}
             className="ro-yase-fill"
             style={{ flex: 1, minWidth: '60mm' }}
           />
@@ -208,13 +210,13 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
                           )}
                         </td>
                         <td className="col-desc">
-                          <TF field={`items.${idx}.problem_description`} value={item.problem_description} multiline style={{ width: '100%', height: rowHeight - 8 }} />
+                          <TF field={`items.${idx}.problem_description`} value={item.problem_description} multiline editable={isEditable} onChange={onChange} style={{ width: '100%', height: rowHeight - 8 }} />
                         </td>
                         <td className="col-est" style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                          <TF field={`items.${idx}.estimated_cost`} value={item.estimated_cost} style={{ textAlign: 'center', width: '100%' }} />
+                          <TF field={`items.${idx}.estimated_cost`} value={item.estimated_cost} editable={isEditable} onChange={onChange} style={{ textAlign: 'center', width: '100%' }} />
                         </td>
                         <td className="col-appd" style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                          <TF field={`items.${idx}.approved_cost`} value={item.approved_cost} style={{ textAlign: 'center', width: '100%' }} />
+                          <TF field={`items.${idx}.approved_cost`} value={item.approved_cost} editable={isEditable} onChange={onChange} style={{ textAlign: 'center', width: '100%' }} />
                         </td>
                       </tr>
                     )
@@ -238,19 +240,19 @@ export function RepairOrderPrintForm({ form, onChange, departments, onAppendItem
           <div className="ro-footer-col">
             <span className="ro-footer-label">पेश गर्ने :– </span>
             <span className="ro-footer-name">
-              <TF field="presenter_name" value={form.presenter_name ?? form.user?.name} />
+              <TF field="presenter_name" value={form.presenter_name ?? form.user?.name} editable={isEditable} onChange={onChange} />
             </span>
           </div>
           <div className="ro-footer-col">
             <span className="ro-footer-label">सिफारिश गर्ने :– </span>
             <span className="ro-footer-name">
-              <TF field="recommender_name" value={form.recommender_name ?? recommender?.user?.name} />
+              <TF field="recommender_name" value={form.recommender_name ?? recommender?.user?.name} editable={isEditable} onChange={onChange} />
             </span>
           </div>
           <div className="ro-footer-col">
             <span className="ro-footer-label">सदर गर्ने :– </span>
             <span className="ro-footer-name">
-              <TF field="approver_name" value={form.approver_name ?? approver?.user?.name} />
+              <TF field="approver_name" value={form.approver_name ?? approver?.user?.name} editable={isEditable} onChange={onChange} />
             </span>
           </div>
         </div>

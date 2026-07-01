@@ -32,6 +32,8 @@ const formSchema = z.object({
   bhag_no:       z.string().optional(),
   date_bs:       z.string().min(1, 'Required'),
   fiscal_year:   z.string().optional(),
+  jensi:         z.string().optional(),
+  khata_pana_no: z.string().optional(),
   department_id: z.number().min(1, 'Required'),
   items:         z.array(itemSchema).min(1, 'At least one item required'),
   bhag_naam:     z.string().optional(),
@@ -74,7 +76,9 @@ export function MaterialRequestForm() {
   const { register, control, handleSubmit, setValue, watch, formState: { errors }, reset } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      shree: '', date_bs: '', fiscal_year: '', form_no: '', bhag_no: '', department_id: 0,
+      shree: '', date_bs: '', fiscal_year: '', form_no: '', bhag_no: '',
+      jensi: '', khata_pana_no: '',
+      department_id: 0,
       items: [{ category: '', item_name: '', specification: '', unit: '', quantity: 1, remarks: '' }],
       bhag_naam: '', bhag_miti: '', bhag_prayojan: '',
       sif_naam: '', sif_miti: '',
@@ -90,6 +94,22 @@ export function MaterialRequestForm() {
       reset({
         date_bs: formData.date_bs,
         department_id: formData.department_id,
+        shree: (formData as any).shree || '',
+        form_no: (formData as any).form_no || '',
+        bhag_no: (formData as any).bhag_no || '',
+        fiscal_year: (formData as any).fiscal_year || '',
+        jensi: (formData as any).jensi || '',
+        khata_pana_no: (formData as any).khata_pana_no || '',
+        bhag_naam: (formData as any).bhag_naam || '',
+        bhag_miti: (formData as any).bhag_miti || '',
+        bhag_prayojan: (formData as any).bhag_prayojan || '',
+        sif_naam: (formData as any).sif_naam || '',
+        sif_miti: (formData as any).sif_miti || '',
+        aadesh_miti: (formData as any).aadesh_miti || '',
+        mal_miti: (formData as any).mal_miti || '',
+        jilli_miti: (formData as any).jilli_miti || '',
+        cb_k: (formData as any).cb_k ?? false,
+        cb_kh: (formData as any).cb_kh ?? false,
         items: formData.items.map((i: any) => ({
           category: i.category || '',
           item_name: i.item_name,
@@ -265,6 +285,12 @@ export function MaterialRequestForm() {
             <div className="mrf-av-row">
               <span>भाग&nbsp;नं.</span>
               <input {...register('bhag_no')} className="mrf-fi" style={{ flex: 1, minWidth: '32mm' }} placeholder="" autoComplete="off" />
+            </div>
+            <div className="mrf-av-row" style={{ marginTop: '2pt' }}>
+              <span>जेन्सी&nbsp;</span>
+              <input {...register('jensi')} className="mrf-fi" style={{ flex: 1, minWidth: '24mm' }} placeholder="" />
+              <span style={{ marginLeft: '6pt', whiteSpace: 'nowrap' }}>खाता पाना नं.</span>
+              <input {...register('khata_pana_no')} className="mrf-fi" style={{ flex: 1, minWidth: '24mm' }} placeholder="" />
             </div>
           </div>
         </div>

@@ -24,6 +24,7 @@ const formSchema = z.object({
   date_bs: z.string().min(1, 'Required'),
   department_id: z.number().min(1, 'Required'),
   equipment_name: z.string().min(1, 'Required'),
+  shree: z.string().optional(),
   presenter_name: z.string().optional(),
   recommender_name: z.string().optional(),
   approver_name: z.string().optional(),
@@ -61,6 +62,7 @@ export function RepairOrderForm() {
       date_bs: '',
       department_id: 0,
       equipment_name: '',
+      shree: '',
       presenter_name: '',
       recommender_name: '',
       approver_name: '',
@@ -84,6 +86,7 @@ export function RepairOrderForm() {
         date_bs: formData.date_bs,
         department_id: formData.department_id,
         equipment_name: formData.equipment_name,
+        shree: (formData as any).shree || '',
         presenter_name: (formData as any).presenter_name || '',
         recommender_name: (formData as any).recommender_name || '',
         approver_name: (formData as any).approver_name || '',
@@ -127,10 +130,11 @@ export function RepairOrderForm() {
       const parsed = field.endsWith('estimated_cost') || field.endsWith('approved_cost')
         ? (value === '' || value === undefined || value === null ? undefined : Number(value))
         : value
-      setValue(field as any, parsed, { shouldValidate: true })
+      setValue(field as any, parsed)
     } else if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
     else if (field === 'department_id') setValue('department_id', value)
     else if (field === 'equipment_name') setValue('equipment_name', value)
+    else if (field === 'shree') setValue('shree', value)
     else if (field === 'presenter_name') setValue('presenter_name', value)
     else if (field === 'recommender_name') setValue('recommender_name', value)
     else if (field === 'approver_name') setValue('approver_name', value)

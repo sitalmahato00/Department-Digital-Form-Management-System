@@ -9,6 +9,28 @@ use Illuminate\Support\Facades\DB;
 
 class MaterialRequestService
 {
+    private function extractFormFields(array $data): array
+    {
+        return [
+            'shree' => $data['shree'] ?? null,
+            'form_no' => $data['form_no'] ?? null,
+            'bhag_no' => $data['bhag_no'] ?? null,
+            'fiscal_year' => $data['fiscal_year'] ?? null,
+            'jensi' => $data['jensi'] ?? null,
+            'khata_pana_no' => $data['khata_pana_no'] ?? null,
+            'bhag_naam' => $data['bhag_naam'] ?? null,
+            'bhag_miti' => $data['bhag_miti'] ?? null,
+            'bhag_prayojan' => $data['bhag_prayojan'] ?? null,
+            'sif_naam' => $data['sif_naam'] ?? null,
+            'sif_miti' => $data['sif_miti'] ?? null,
+            'aadesh_miti' => $data['aadesh_miti'] ?? null,
+            'mal_miti' => $data['mal_miti'] ?? null,
+            'jilli_miti' => $data['jilli_miti'] ?? null,
+            'cb_k' => $data['cb_k'] ?? false,
+            'cb_kh' => $data['cb_kh'] ?? false,
+        ];
+    }
+
     public function getAll(array $filters = [])
     {
         $query = MaterialRequest::with(['user', 'department', 'items', 'approvals.user'])
@@ -35,18 +57,19 @@ class MaterialRequestService
             try {
                 return DB::transaction(function () use ($data) {
                     $requestNumber = MaterialRequest::generateRequestNumber();
-                    $request = MaterialRequest::create([
+                    $request = MaterialRequest::create(array_merge([
                         'request_number' => $requestNumber,
                         'date_bs' => $data['date_bs'],
                         'user_id' => auth()->id(),
                         'department_id' => $data['department_id'],
                         'status' => $data['status'] ?? 'draft',
                         'remarks' => $data['remarks'] ?? null,
-                    ]);
+                    ], $this->extractFormFields($data)));
 
                     foreach ($data['items'] as $item) {
                         $request->items()->create([
                             'item_name' => $item['item_name'],
+                            'category' => $item['category'] ?? null,
                             'specification' => $item['specification'] ?? null,
                             'unit' => $item['unit'] ?? '',
                             'quantity' => $item['quantity'],
@@ -70,17 +93,18 @@ class MaterialRequestService
     {
         return DB::transaction(function () use ($id, $data) {
             $request = $this->findById($id);
-            $request->update([
+            $request->update(array_merge([
                 'date_bs' => $data['date_bs'] ?? $request->date_bs,
                 'department_id' => $data['department_id'] ?? $request->department_id,
                 'remarks' => $data['remarks'] ?? $request->remarks,
-            ]);
+            ], $this->extractFormFields($data)));
 
             if (isset($data['items'])) {
                 $request->items()->delete();
                 foreach ($data['items'] as $item) {
                     $request->items()->create([
                         'item_name' => $item['item_name'],
+                        'category' => $item['category'] ?? null,
                         'specification' => $item['specification'] ?? null,
                         'unit' => $item['unit'] ?? '',
                         'quantity' => $item['quantity'],
@@ -123,7 +147,7 @@ class MaterialRequestService
             ]);
 
             foreach ($original->items as $item) {
-                $copy->items()->create($item->only(['item_name', 'specification', 'unit', 'quantity', 'remarks']));
+                $copy->items()->create($item->only(['item_name', 'category', 'specification', 'unit', 'quantity', 'remarks']));
             }
 
             AuditLog::log('material_request_duplicated', $copy);
