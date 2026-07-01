@@ -128,7 +128,7 @@ export function RepairOrderForm() {
   const handleChange = useCallback((field: string, value: any) => {
     if (field.startsWith('items.')) {
       const parsed = field.endsWith('estimated_cost') || field.endsWith('approved_cost')
-        ? (value === '' || value === undefined || value === null ? undefined : Number(value))
+        ? (value === '' || value === undefined || value === null ? undefined : value === 'NaN' ? undefined : Number(value))
         : value
       setValue(field as any, parsed)
     } else if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
