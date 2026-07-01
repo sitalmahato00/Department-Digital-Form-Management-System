@@ -286,12 +286,6 @@ export function MaterialRequestForm() {
               <span>भाग&nbsp;नं.</span>
               <input {...register('bhag_no')} className="mrf-fi" style={{ flex: 1, minWidth: '32mm' }} placeholder="" autoComplete="off" />
             </div>
-            <div className="mrf-av-row" style={{ marginTop: '2pt' }}>
-              <span>जेन्सी&nbsp;</span>
-              <input {...register('jensi')} className="mrf-fi" style={{ flex: 1, minWidth: '24mm' }} placeholder="" />
-              <span style={{ marginLeft: '6pt', whiteSpace: 'nowrap' }}>खाता पाना नं.</span>
-              <input {...register('khata_pana_no')} className="mrf-fi" style={{ flex: 1, minWidth: '24mm' }} placeholder="" />
-            </div>
           </div>
         </div>
 
