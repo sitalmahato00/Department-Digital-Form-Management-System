@@ -16,8 +16,16 @@ export const authService = {
     return res.data.data.user
   },
 
-  async updateProfile(data: Partial<User>) {
-    const res = await api.put<ApiResponse<{ user: User }>>('/user/profile', data)
+  async updateProfile(data: Record<string, any>) {
+    const headers: Record<string, string> = {}
+    let body: any = data
+
+    if (data instanceof FormData) {
+      headers['Content-Type'] = 'multipart/form-data'
+      body = data
+    }
+
+    const res = await api.put<ApiResponse<{ user: User }>>('/user/profile', body, { headers })
     return res.data.data.user
   },
 

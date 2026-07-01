@@ -38,9 +38,13 @@ export function Topbar() {
           <div className="text-right">
             <p className="text-sm font-medium text-gray-900">{user?.name}</p>
           </div>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white text-sm font-medium">
-            {user?.name?.charAt(0)?.toUpperCase() || <User className="h-5 w-5" />}
-          </div>
+          {user?.avatar_url ? (
+            <img src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+          ) : (
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white text-sm font-medium">
+              {user?.name?.charAt(0)?.toUpperCase() || <User className="h-5 w-5" />}
+            </div>
+          )}
         </div>
       </div>
     </header>

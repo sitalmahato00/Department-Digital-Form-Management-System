@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -24,6 +25,7 @@ class AuthController extends Controller
             'department' => $user->department,
             'designation' => $user->designation,
             'signature' => $user->signature,
+            'avatar_url' => $user->avatar_url ? asset('storage/' . $user->avatar_url) : null,
             'is_active' => $user->is_active,
             'two_factor_enabled' => (bool) $user->two_factor_enabled,
             'created_at' => $user->created_at,
@@ -97,9 +99,20 @@ class AuthController extends Controller
             'address' => 'nullable|string|max:255',
             'department_id' => 'nullable|exists:departments,id',
             'signature' => 'nullable|string',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
-        $user->update($validated);
+        $data = collect($validated)->except('avatar')->toArray();
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar_url) {
+                Storage::disk('public')->delete($user->avatar_url);
+            }
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $data['avatar_url'] = $path;
+        }
+
+        $user->update($data);
 
         return response()->json([
             'success' => true,

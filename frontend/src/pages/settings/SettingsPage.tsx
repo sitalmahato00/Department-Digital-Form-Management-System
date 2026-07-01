@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { useAuth } from '@/stores/auth'
 import { authService } from '@/services/auth.service'
 import {
   User, Mail, Building2, BadgeInfo, Save, Lock,
-  Shield, ShieldCheck, ShieldOff, Eye, EyeOff,
+  Shield, ShieldCheck, ShieldOff, Eye, EyeOff, Camera,
 } from 'lucide-react'
 
 type Tab = 'profile' | 'password' | '2fa'
@@ -14,10 +14,14 @@ type Tab = 'profile' | 'password' | '2fa'
 function ProfileTab() {
   const { user, setUser } = useAuth()
   const [success, setSuccess] = useState('')
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       name: user?.name ?? '',
+      email: user?.email ?? '',
       phone: user?.phone ?? '',
       address: user?.address ?? '',
       designation: user?.designation ?? '',
@@ -25,21 +29,59 @@ function ProfileTab() {
   })
 
   const mutation = useMutation({
-    mutationFn: (data: { name: string; phone?: string; address?: string; designation?: string }) =>
+    mutationFn: (data: Record<string, any>) =>
       authService.updateProfile(data),
     onSuccess: (updated) => {
       setUser(updated)
+      setAvatarPreview(null)
+      setAvatarFile(null)
       setSuccess('Profile updated successfully.')
       setTimeout(() => setSuccess(''), 3000)
     },
   })
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      setAvatarFile(file)
+      setAvatarPreview(URL.createObjectURL(file))
+    }
+  }
+
+  const onSubmit = (d: Record<string, any>) => {
+    if (avatarFile) {
+      const fd = new FormData()
+      fd.append('avatar', avatarFile)
+      fd.append('name', d.name)
+      fd.append('email', d.email)
+      fd.append('phone', d.phone || '')
+      fd.append('address', d.address || '')
+      fd.append('designation', d.designation || '')
+      mutation.mutate(fd)
+    } else {
+      mutation.mutate(d)
+    }
+  }
+
+  const avatarSrc = avatarPreview || user?.avatar_url
+
   return (
     <div className="space-y-6">
       {/* Avatar card */}
       <div className="flex items-center gap-5 p-5 bg-gray-50 rounded-xl border">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white text-2xl font-bold shrink-0">
-          {user?.name?.charAt(0)?.toUpperCase()}
+        <div className="relative shrink-0">
+          {avatarSrc ? (
+            <img src={avatarSrc} alt="" className="h-16 w-16 rounded-full object-cover" />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white text-2xl font-bold">
+              {user?.name?.charAt(0)?.toUpperCase()}
+            </div>
+          )}
+          <button type="button" onClick={() => fileInputRef.current?.click()}
+            className="absolute -bottom-1 -right-1 rounded-full bg-white border p-1 shadow-sm hover:bg-gray-50">
+            <Camera className="h-3.5 w-3.5 text-gray-600" />
+          </button>
+          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
         </div>
         <div>
           <p className="text-base font-semibold text-gray-900">{user?.name}</p>
@@ -61,7 +103,7 @@ function ProfileTab() {
       </div>
 
       {/* Edit form */}
-      <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {success && (
           <div className="rounded-lg bg-green-50 border border-green-200 p-3 text-sm text-green-700">{success}</div>
         )}
@@ -83,7 +125,7 @@ function ProfileTab() {
             <label className="form-label">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input type="email" value={user?.email} className="form-input pl-9 bg-gray-50 text-gray-500" disabled />
+              <input type="email" {...register('email')} className="form-input pl-9" />
             </div>
           </div>
 
