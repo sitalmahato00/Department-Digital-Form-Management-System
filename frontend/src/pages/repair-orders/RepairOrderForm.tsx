@@ -56,7 +56,7 @@ export function RepairOrderForm() {
     enabled: isEdit,
   })
 
-  const { register, handleSubmit, setValue, watch, control, formState: { errors }, reset } = useForm<FormData>({
+  const { register, handleSubmit, setValue, watch, control, formState: { errors }, reset, clearErrors } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date_bs: '',
@@ -132,15 +132,16 @@ export function RepairOrderForm() {
         ? (() => { const n = Number(value); return (value === '' || value === undefined || value === null || Number.isNaN(n)) ? undefined : n })()
         : value
       setValue(field as any, parsed)
+      clearErrors(field as any)
     } else if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
-    else if (field === 'department_id') setValue('department_id', value)
-    else if (field === 'equipment_name') setValue('equipment_name', value)
+    else if (field === 'department_id') { setValue('department_id', value); clearErrors('department_id') }
+    else if (field === 'equipment_name') { setValue('equipment_name', value); clearErrors('equipment_name') }
     else if (field === 'shree') setValue('shree', value)
     else if (field === 'presenter_name') setValue('presenter_name', value)
     else if (field === 'recommender_name') setValue('recommender_name', value)
     else if (field === 'approver_name') setValue('approver_name', value)
     else if (field === 'remarks') setValue('remarks', value)
-  }, [setValue])
+  }, [setValue, clearErrors])
 
   const handleAppendItem = useCallback(() => {
     append({ problem_description: '', estimated_cost: undefined, approved_cost: undefined })
