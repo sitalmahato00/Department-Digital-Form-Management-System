@@ -22,16 +22,16 @@ export function MaterialRequestPrintForm({ form }: Props) {
     ...Array(Math.max(0, MIN_ROWS - items.length)).fill(null),
   ]
 
-  const [bhagNaam,     setBhagNaam]     = useState((form as any).bhag_naam ?? '')
-  const [bhagMiti,     setBhagMiti]     = useState((form as any).bhag_miti ?? '')
-  const [bhagPrayojan, setBhagPrayojan] = useState((form as any).bhag_prayojan ?? '')
-  const [sifNaam,      setSifNaam]      = useState((form as any).sif_naam ?? '')
-  const [sifMiti,      setSifMiti]      = useState((form as any).sif_miti ?? '')
-  const [aadeshMiti,   setAadeshMiti]   = useState((form as any).aadesh_miti ?? '')
-  const [malMiti,      setMalMiti]      = useState((form as any).mal_miti ?? '')
-  const [jilliMiti,    setJilliMiti]    = useState((form as any).jilli_miti ?? '')
-  const [cbK,          setCbK]          = useState((form as any).cb_k ?? false)
-  const [cbKh,         setCbKh]         = useState((form as any).cb_kh ?? false)
+  const [bhagNaam,     setBhagNaam]     = useState(form.bhag_naam ?? '')
+  const [bhagMiti,     setBhagMiti]     = useState(form.bhag_miti ?? '')
+  const [bhagPrayojan, setBhagPrayojan] = useState(form.bhag_prayojan ?? '')
+  const [sifNaam,      setSifNaam]      = useState(form.sif_naam ?? '')
+  const [sifMiti,      setSifMiti]      = useState(form.sif_miti ?? '')
+  const [aadeshMiti,   setAadeshMiti]   = useState(form.aadesh_miti ?? '')
+  const [malMiti,      setMalMiti]      = useState(form.mal_miti ?? '')
+  const [jilliMiti,    setJilliMiti]    = useState(form.jilli_miti ?? '')
+  const [cbK,          setCbK]          = useState(form.cb_k ?? false)
+  const [cbKh,         setCbKh]         = useState(form.cb_kh ?? false)
 
   return (
     <>
@@ -295,7 +295,7 @@ export function MaterialRequestPrintForm({ form }: Props) {
           <input
             className="mrf-input"
             style={{ minWidth: '24pt', maxWidth: '36pt', borderBottom: '1px dotted #000', fontSize: '8pt' }}
-            value={(form as any).form_no ?? '४०१'}
+            value={form.form_no ?? '४०१'}
             readOnly
           />
         </div>
@@ -311,20 +311,20 @@ export function MaterialRequestPrintForm({ form }: Props) {
           <div className="mrf-shree-wrap">
             <span className="mrf-shree-label">श्री</span>
             <span className="mrf-shree-line">
-              <input className="mrf-input" value={(form as any).shree ?? ''} readOnly />
+              <input className="mrf-input" value={form.shree ?? ''} readOnly />
             </span>
           </div>
           <div className="mrf-av-block">
             <div className="mrf-av-row">
               <span>आ.व.</span>
               <span className="mrf-av-dotline">
-                <input className="mrf-input" value={(form as any).fiscal_year ?? form.date_bs?.substring(0, 7) ?? ''} readOnly />
+                <input className="mrf-input" value={form.fiscal_year ?? form.date_bs?.substring(0, 7) ?? ''} readOnly />
               </span>
             </div>
             <div className="mrf-av-row">
               <span>भाग&nbsp;नं.</span>
               <span className="mrf-av-dotline">
-                <input className="mrf-input" value={(form as any).bhag_no ?? form.request_number} readOnly />
+                <input className="mrf-input" value={form.bhag_no ?? form.request_number} readOnly />
               </span>
             </div>
           </div>
@@ -361,9 +361,7 @@ export function MaterialRequestPrintForm({ form }: Props) {
                 <tr key={idx}>
                   <td className="mc1">{item ? idx + 1 : ''}</td>
                   <td className="mc2">
-                    {item
-                      ? (item as MaterialRequestItem & { category?: string }).category ?? '-'
-                      : ''}
+                    {item ? item.category ?? '-' : ''}
                   </td>
                   <td className="mc3">{item?.item_name ?? ''}</td>
                   <td className="mc4">{item?.specification ?? ''}</td>
