@@ -164,7 +164,7 @@ export function RepairOrderForm() {
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>
       )}
 
-      <form onSubmit={handleSubmit(onSaveDraft)} className="space-y-6">
+      <form onSubmit={handleSubmit(onSaveDraft)} className="space-y-6" noValidate>
         <div className="card print:hidden">
           <div className="card-body">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
