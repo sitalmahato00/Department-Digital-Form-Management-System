@@ -141,11 +141,14 @@ export function MaterialRequestPrintForm({ form }: Props) {
           vertical-align: bottom;
         }
 
-        /* ── Table wrapper — fills all space between header and footer ── */
+        /* ── Table wrapper — natural height, no stretching ── */
+        /* Allow table wrapper to grow and fill available vertical space in the page
+           but reserve bottom space so the footer is never overlapped. */
         .mrf-table-wrap {
           flex: 1 1 auto;
           display: flex;
           flex-direction: column;
+          padding-bottom: 80pt; /* reserve footer area */
         }
 
         /* ── Table ── */
@@ -154,8 +157,9 @@ export function MaterialRequestPrintForm({ form }: Props) {
           border-collapse: collapse;
           font-size: 10pt;
           table-layout: fixed;
+          /* Close the bottom edge with a solid border */
           border-bottom: 1px solid #000;
-          height: 100%;
+          height: calc(100% - 80pt); /* leave space for footer */
         }
         .mrf-table th,
         .mrf-table td {
