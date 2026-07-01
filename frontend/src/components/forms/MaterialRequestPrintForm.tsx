@@ -12,15 +12,8 @@ interface Props {
   form: MaterialRequest
 }
 
-// Keep printed detail forms visually full by rendering this many rows.
-const MIN_ROWS = 20
-
 export function MaterialRequestPrintForm({ form }: Props) {
   const items = form.items ?? []
-  const rows: (MaterialRequestItem | null)[] = [
-    ...items,
-    ...Array(Math.max(0, MIN_ROWS - items.length)).fill(null),
-  ]
 
   const [bhagNaam,     setBhagNaam]     = useState(form.bhag_naam ?? '')
   const [bhagMiti,     setBhagMiti]     = useState(form.bhag_miti ?? '')
