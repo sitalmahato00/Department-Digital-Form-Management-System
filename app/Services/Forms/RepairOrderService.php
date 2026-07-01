@@ -54,7 +54,7 @@ class RepairOrderService
                     if (!empty($data['items'])) {
                         foreach ($data['items'] as $item) {
                             $order->items()->create([
-                                'problem_description' => $item['problem_description'],
+                                'problem_description' => $item['problem_description'] ?? '',
                                 'estimated_cost' => $item['estimated_cost'] ?? null,
                                 'approved_cost' => $item['approved_cost'] ?? null,
                             ]);
@@ -90,16 +90,16 @@ class RepairOrderService
                 'approver_name' => $data['approver_name'] ?? $order->approver_name,
             ]);
 
-            if (isset($data['items'])) {
-                $order->items()->delete();
-                foreach ($data['items'] as $item) {
-                    $order->items()->create([
-                        'problem_description' => $item['problem_description'],
-                        'estimated_cost' => $item['estimated_cost'] ?? null,
-                        'approved_cost' => $item['approved_cost'] ?? null,
-                    ]);
-                }
-            }
+                    if (isset($data['items'])) {
+                        $order->items()->delete();
+                        foreach ($data['items'] as $item) {
+                            $order->items()->create([
+                                'problem_description' => $item['problem_description'] ?? '',
+                                'estimated_cost' => $item['estimated_cost'] ?? null,
+                                'approved_cost' => $item['approved_cost'] ?? null,
+                            ]);
+                        }
+                    }
 
             AuditLog::log('repair_order_updated', $order);
             return $order->load(['user', 'department', 'items', 'approvals.user']);
