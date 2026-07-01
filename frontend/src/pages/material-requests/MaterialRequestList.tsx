@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Plus, FileDown, Trash2, FileText, ShoppingCart, X } from 'lucide-react'
+import { Plus, Printer, Trash2, Edit, FileText, ShoppingCart, X } from 'lucide-react'
 import { materialRequestService } from '@/services/material-request.service'
 import { DataTable } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -42,21 +42,28 @@ export function MaterialRequestList() {
       <div className="flex gap-1">
         <button 
           onClick={(e) => { e.stopPropagation(); navigate(`/material-requests/${item.id}`) }}
-          className="btn-secondary px-2 py-1 text-xs hover:text-blue-600 transition"
+          className="btn-secondary px-2 py-1 text-xs"
           title="View"
         >
-          👁️
+          {t('common.view')}
         </button>
         <button 
-          onClick={(e) => { e.stopPropagation(); materialRequestService.downloadPdf(item.id) }}
-          className="btn-secondary px-2 py-1 text-xs hover:text-green-600 transition"
-          title="Download PDF"
+          onClick={(e) => { e.stopPropagation(); navigate(`/material-requests/${item.id}/edit`) }}
+          className="btn-secondary px-2 py-1 text-xs"
+          title="Edit"
         >
-          <FileDown className="h-3 w-3" />
+          <Edit className="h-3 w-3" />
+        </button>
+        <button 
+          onClick={(e) => { e.stopPropagation(); materialRequestService.printPdf(item.id) }}
+          className="btn-secondary px-2 py-1 text-xs"
+          title="Print"
+        >
+          <Printer className="h-3 w-3" />
         </button>
         <button 
           onClick={(e) => { e.stopPropagation(); setDeleteId(item.id) }}
-          className="btn-secondary px-2 py-1 text-xs text-red-600 hover:text-red-800 transition"
+          className="btn-secondary px-2 py-1 text-xs text-red-600"
           title="Delete"
         >
           <Trash2 className="h-3 w-3" />

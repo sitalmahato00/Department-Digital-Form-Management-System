@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Printer, FileDown, Trash2 } from 'lucide-react'
+import { Plus, Printer, Trash2, Edit } from 'lucide-react'
 import { repairOrderService } from '@/services/repair-order.service'
 import { DataTable } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -42,8 +42,8 @@ export function RepairOrderList() {
       <div className="flex gap-1">
         <button onClick={(e) => { e.stopPropagation(); navigate(`/repair-orders/${item.id}`) }}
           className="btn-secondary px-2 py-1 text-xs">{t('common.view')}</button>
-        <button onClick={(e) => { e.stopPropagation(); repairOrderService.downloadPdf(item.id) }}
-          className="btn-secondary px-2 py-1 text-xs"><FileDown className="h-3 w-3" /></button>
+        <button onClick={(e) => { e.stopPropagation(); navigate(`/repair-orders/${item.id}/edit`) }}
+          className="btn-secondary px-2 py-1 text-xs"><Edit className="h-3 w-3" /></button>
         <button onClick={(e) => { e.stopPropagation(); repairOrderService.printPdf(item.id) }}
           className="btn-secondary px-2 py-1 text-xs"><Printer className="h-3 w-3" /></button>
         <button onClick={(e) => { e.stopPropagation(); setDeleteId(item.id) }}
