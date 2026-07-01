@@ -8,7 +8,6 @@ import { t } from '@/i18n'
 import { formatBsDate } from '@/lib/utils'
 import {
   ClipboardList, Wrench, ClipboardCheck, BarChart3,
-  FileEdit, Clock, ThumbsUp, CheckCircle2, XCircle,
 } from 'lucide-react'
 import type { ActivityLog } from '@/types'
 
@@ -83,14 +82,6 @@ export function DashboardPage() {
           icon={BarChart3}
           color="text-purple-600"
         />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard title={t('dashboard.draft')} value={stats?.draft ?? 0} icon={FileEdit} color="text-gray-500" />
-        <StatCard title={t('dashboard.pending')} value={stats?.pending ?? 0} icon={Clock} color="text-blue-600" />
-        <StatCard title={t('dashboard.recommended')} value={stats?.recommended ?? 0} icon={ThumbsUp} color="text-amber-600" />
-        <StatCard title={t('dashboard.approved')} value={stats?.approved ?? 0} icon={CheckCircle2} color="text-green-600" />
-        <StatCard title={t('dashboard.rejected')} value={stats?.rejected ?? 0} icon={XCircle} color="text-red-600" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

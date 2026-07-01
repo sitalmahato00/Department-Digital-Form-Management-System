@@ -4,6 +4,7 @@ namespace App\Services\Forms;
 
 use App\Models\MaterialRequest;
 use App\Models\AuditLog;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 class MaterialRequestService
@@ -28,28 +29,41 @@ class MaterialRequestService
 
     public function create(array $data): MaterialRequest
     {
-        return DB::transaction(function () use ($data) {
-            $request = MaterialRequest::create([
-                'date_bs' => $data['date_bs'],
-                'user_id' => auth()->id(),
-                'department_id' => $data['department_id'],
-                'status' => $data['status'] ?? 'draft',
-                'remarks' => $data['remarks'] ?? null,
-            ]);
+        $maxAttempts = 3;
+        $attempt = 0;
+        while ($attempt < $maxAttempts) {
+            try {
+                return DB::transaction(function () use ($data) {
+                    $requestNumber = MaterialRequest::generateRequestNumber();
+                    $request = MaterialRequest::create([
+                        'request_number' => $requestNumber,
+                        'date_bs' => $data['date_bs'],
+                        'user_id' => auth()->id(),
+                        'department_id' => $data['department_id'],
+                        'status' => $data['status'] ?? 'draft',
+                        'remarks' => $data['remarks'] ?? null,
+                    ]);
 
-            foreach ($data['items'] as $item) {
-                $request->items()->create([
-                    'item_name' => $item['item_name'],
-                    'specification' => $item['specification'] ?? null,
-                    'unit' => $item['unit'] ?? '',
-                    'quantity' => $item['quantity'],
-                    'remarks' => $item['remarks'] ?? null,
-                ]);
+                    foreach ($data['items'] as $item) {
+                        $request->items()->create([
+                            'item_name' => $item['item_name'],
+                            'specification' => $item['specification'] ?? null,
+                            'unit' => $item['unit'] ?? '',
+                            'quantity' => $item['quantity'],
+                            'remarks' => $item['remarks'] ?? null,
+                        ]);
+                    }
+
+                    AuditLog::log('material_request_created', $request);
+                    return $request->load(['user', 'department', 'items', 'approvals.user']);
+                });
+            } catch (QueryException $e) {
+                $attempt++;
+                if ($attempt >= $maxAttempts || !str_contains($e->getMessage(), '1062')) {
+                    throw $e;
+                }
             }
-
-            AuditLog::log('material_request_created', $request);
-            return $request->load(['user', 'department', 'items', 'approvals.user']);
-        });
+        }
     }
 
     public function update(int $id, array $data): MaterialRequest

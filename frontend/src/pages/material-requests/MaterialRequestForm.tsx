@@ -22,13 +22,14 @@ const itemSchema = z.object({
   item_name:          z.string().min(1, 'Required'),
   specification:      z.string().optional(),
   unit:               z.string().optional(),
-  quantity_required:  z.number().min(1, 'Min 1'),
+  quantity:           z.number().min(1, 'Min 1'),
   remarks:            z.string().optional(),
 })
 
 const formSchema = z.object({
   shree:         z.string().optional(),
   form_no:       z.string().optional(),
+  bhag_no:       z.string().optional(),
   date_bs:       z.string().min(1, 'Required'),
   fiscal_year:   z.string().optional(),
   department_id: z.number().min(1, 'Required'),
@@ -47,7 +48,7 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>
 
-const TOTAL_ROWS = 14  // fixed row count — always fills A4 height
+const TABLE_HEIGHT_PT = 420  // table body height — fills A4 page
 
 export function MaterialRequestForm() {
   const { id } = useParams()
@@ -73,8 +74,8 @@ export function MaterialRequestForm() {
   const { register, control, handleSubmit, setValue, watch, formState: { errors }, reset } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      shree: '', date_bs: '', fiscal_year: '', form_no: 'म.से.प. फारम नं. ४०१', department_id: 0,
-      items: [{ category: '', item_name: '', specification: '', unit: '', quantity_required: 1, remarks: '' }],
+      shree: '', date_bs: '', fiscal_year: '', form_no: '', bhag_no: '', department_id: 0,
+      items: [{ category: '', item_name: '', specification: '', unit: '', quantity: 1, remarks: '' }],
       bhag_naam: '', bhag_miti: '', bhag_prayojan: '',
       sif_naam: '', sif_miti: '',
       aadesh_miti: '', mal_miti: '', jilli_miti: '',
@@ -94,7 +95,7 @@ export function MaterialRequestForm() {
           item_name: i.item_name,
           specification: i.specification || '',
           unit: i.unit || '',
-          quantity_required: i.quantity,
+          quantity: i.quantity,
           remarks: i.remarks || '',
         })),
       })
@@ -104,8 +105,8 @@ export function MaterialRequestForm() {
   const mutation = useMutation({
     mutationFn: (data: FormData & { status?: string }) =>
       isEdit
-        ? materialRequestService.update(Number(id), { ...data, items: data.items.map(i => ({ ...i, unit: i.unit ?? '', quantity: i.quantity_required })) })
-        : materialRequestService.create({ ...data, items: data.items.map(i => ({ ...i, unit: i.unit ?? '', quantity: i.quantity_required })) }),
+        ? materialRequestService.update(Number(id), { ...data, items: data.items.map(i => ({ ...i, unit: i.unit ?? '' })) })
+        : materialRequestService.create({ ...data, items: data.items.map(i => ({ ...i, unit: i.unit ?? '' })) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-requests'] })
       navigate('/material-requests')
@@ -117,7 +118,7 @@ export function MaterialRequestForm() {
 
   const submitMutation = useMutation({
     mutationFn: (data: FormData) =>
-      materialRequestService.create({ ...data, status: 'submitted', items: data.items.map(i => ({ ...i, unit: i.unit ?? '', quantity: i.quantity_required })) }),
+      materialRequestService.create({ ...data, status: 'submitted', items: data.items.map(i => ({ ...i, unit: i.unit ?? '' })) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-requests'] })
       navigate('/material-requests')
@@ -263,9 +264,7 @@ export function MaterialRequestForm() {
             </div>
             <div className="mrf-av-row">
               <span>भाग&nbsp;नं.</span>
-              <span style={{ fontSize: '9pt', minWidth: '32mm', borderBottom: '1px dotted #000', paddingLeft: '2pt' }}>
-                {formData?.request_number ?? ''}
-              </span>
+              <input {...register('bhag_no')} className="mrf-fi" style={{ flex: 1, minWidth: '32mm' }} placeholder="" autoComplete="off" />
             </div>
           </div>
         </div>
@@ -321,61 +320,70 @@ export function MaterialRequestForm() {
             </tr>
           </thead>
           <tbody>
-            {fields.map((field, idx) => (
-              <tr key={field.id}>
-                <td className="mc1" style={{ textAlign: 'center' }}>
-                  {idx + 1}
-                  {fields.length > 1 && (
-                    <button type="button" onClick={() => remove(idx)}
-                      className="print:hidden block mx-auto mt-0.5 text-red-500 hover:text-red-700">
-                      <Trash2 style={{ width: '10pt', height: '10pt' }} />
-                    </button>
+            {(() => {
+              const rowCount = Math.max(fields.length, 1)
+              const rowHeight = Math.floor(TABLE_HEIGHT_PT / rowCount)
+              const extraRow = fields.length === 0 ? 1 : 0
+              const totalSlots = fields.length + extraRow
+              const eachHeight = Math.floor(TABLE_HEIGHT_PT / Math.max(totalSlots, 1))
+              return (
+                <>
+                  {fields.length === 0 && (
+                    <tr style={{ height: TABLE_HEIGHT_PT }}>
+                      {[1,2,3,4,5,6,7].map((_, ci) => (
+                        <td key={ci} className={`mc${[1,2,3,4,5,6,8][ci] || 1}`} />
+                      ))}
+                    </tr>
                   )}
-                </td>
-                <td className="mc2">
-                  <input {...register(`items.${idx}.category`)} className="tdi" style={{ textAlign: 'center' }} placeholder="" />
-                </td>
-                <td className="mc3">
-                  <input {...register(`items.${idx}.item_name`)} className="tdi" placeholder="" />
-                  {errors.items?.[idx]?.item_name && <span className="err">{errors.items[idx]?.item_name?.message}</span>}
-                </td>
-                <td className="mc4">
-                  <input {...register(`items.${idx}.specification`)} className="tdi" placeholder="" />
-                </td>
-                <td className="mc5">
-                  <input {...register(`items.${idx}.unit`)} className="tdi" style={{ textAlign: 'center' }} placeholder="" />
-                </td>
-                <td className="mc6">
-                  <input type="number" {...register(`items.${idx}.quantity_required`, { valueAsNumber: true })}
-                    className="tdi" style={{ textAlign: 'center' }} placeholder="" min={1} />
-                </td>
-                <td className="mc8">
-                  <input {...register(`items.${idx}.remarks`)} className="tdi" placeholder="" />
-                </td>
-              </tr>
-            ))}
-            {/* Filler rows to always fill A4 height */}
-            {Array(Math.max(0, TOTAL_ROWS - fields.length)).fill(null).map((_, i) => (
-              <tr key={`filler-${i}`}>
-                <td className="mc1"></td>
-                <td className="mc2"></td>
-                <td className="mc3"></td>
-                <td className="mc4"></td>
-                <td className="mc5"></td>
-                <td className="mc6"></td>
-                <td className="mc8"></td>
-              </tr>
-            ))}
+                  {fields.map((field, idx) => (
+                    <tr key={field.id} style={{ height: eachHeight }}>
+                      <td className="mc1" style={{ textAlign: 'center' }}>
+                        {idx + 1}
+                        {fields.length > 1 && (
+                          <button type="button" onClick={() => remove(idx)}
+                            className="print:hidden block mx-auto mt-0.5 text-red-500 hover:text-red-700">
+                            <Trash2 style={{ width: '10pt', height: '10pt' }} />
+                          </button>
+                        )}
+                      </td>
+                      <td className="mc2">
+                        <input {...register(`items.${idx}.category`)} className="tdi" style={{ textAlign: 'center' }} placeholder="" />
+                      </td>
+                      <td className="mc3">
+                        <input {...register(`items.${idx}.item_name`)} className="tdi" placeholder="" />
+                        {errors.items?.[idx]?.item_name && <span className="err">{errors.items[idx]?.item_name?.message}</span>}
+                      </td>
+                      <td className="mc4">
+                        <input {...register(`items.${idx}.specification`)} className="tdi" placeholder="" />
+                      </td>
+                      <td className="mc5">
+                        <input {...register(`items.${idx}.unit`)} className="tdi" style={{ textAlign: 'center' }} placeholder="" />
+                      </td>
+                      <td className="mc6">
+                        <input type="number" {...register(`items.${idx}.quantity`, { valueAsNumber: true })}
+                          className="tdi" style={{ textAlign: 'center' }} placeholder="" min={1} />
+                      </td>
+                      <td className="mc8">
+                        <input {...register(`items.${idx}.remarks`)} className="tdi" placeholder="" />
+                      </td>
+                    </tr>
+                  ))}
+                </>
+              )
+            })()}
           </tbody>
         </table>
 
-        {/* Add row button */}
+        {/* Add row button — adds 2 rows at a time */}
         <button type="button"
-          onClick={() => append({ category: '', item_name: '', specification: '', unit: '', quantity_required: 1, remarks: '' })}
+          onClick={() => {
+            append({ category: '', item_name: '', specification: '', unit: '', quantity: 1, remarks: '' })
+            append({ category: '', item_name: '', specification: '', unit: '', quantity: 1, remarks: '' })
+          }}
           className="print:hidden mt-2 text-sm flex items-center gap-1 text-gray-600 hover:text-gray-900"
           style={{ fontSize: '9pt', marginTop: '4pt' }}>
           <Plus style={{ width: '11pt', height: '11pt' }} />
-          पंक्ति थप्नुहोस्
+          पंक्ति थप्नुहोस् (२)
         </button>
 
         {/* FOOTER */}
@@ -388,16 +396,16 @@ export function MaterialRequestForm() {
               <div className="mrf-frow">
                 <span className="mrf-flabel">नाम&nbsp;:</span>
                 <span className="mrf-fline"><input {...register('bhag_naam')} className="mrf-ffi" placeholder="" /></span>
-              </div>
-              <div className="mrf-frow">
-                <span className="mrf-flabel">मिति&nbsp;:</span>
-                <span className="mrf-fline"><input {...register('bhag_miti')} className="mrf-ffi" placeholder="" /></span>
-              </div>
-              <div className="mrf-frow">
-                <span className="mrf-flabel">प्रयोजन&nbsp;:</span>
-                <span className="mrf-fline"><input {...register('bhag_prayojan')} className="mrf-ffi" placeholder="" /></span>
-              </div>
             </div>
+            <div className="mrf-frow">
+              <span className="mrf-flabel">मिति&nbsp;:</span>
+              <span className="mrf-fline"><input {...register('bhag_miti')} className="mrf-ffi" placeholder="" /></span>
+            </div>
+            <div className="mrf-frow">
+              <span className="mrf-flabel">प्रयोजन&nbsp;:</span>
+              <span className="mrf-fline"><input {...register('bhag_prayojan')} className="mrf-ffi" placeholder="" /></span>
+            </div>
+          </div>
 
             {/* Col 2 — सिफारिस गर्नेको दस्तखत */}
             <div className="mrf-fc2">

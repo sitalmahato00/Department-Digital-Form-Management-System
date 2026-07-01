@@ -4,13 +4,14 @@ namespace App\Services\Forms;
 
 use App\Models\RepairOrder;
 use App\Models\AuditLog;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 class RepairOrderService
 {
     public function getAll(array $filters = [])
     {
-        $query = RepairOrder::with(['user', 'department', 'approvals.user'])
+        $query = RepairOrder::with(['user', 'department', 'items', 'approvals.user'])
             ->orderBy('created_at', 'desc');
 
         if (!empty($filters['search'])) $query->search($filters['search']);
@@ -23,29 +24,50 @@ class RepairOrderService
 
     public function findById(int $id): RepairOrder
     {
-        return RepairOrder::with(['user', 'department', 'approvals.user'])->findOrFail($id);
+        return RepairOrder::with(['user', 'department', 'items', 'approvals.user'])->findOrFail($id);
     }
 
     public function create(array $data): RepairOrder
     {
-        return DB::transaction(function () use ($data) {
-            $order = RepairOrder::create([
-                'date_bs' => $data['date_bs'],
-                'user_id' => auth()->id(),
-                'department_id' => $data['department_id'],
-                'equipment_name' => $data['equipment_name'],
-                'problem_description' => $data['problem_description'],
-                'estimated_cost' => $data['estimated_cost'] ?? null,
-                'status' => $data['status'] ?? 'draft',
-                'remarks' => $data['remarks'] ?? null,
-                'presenter_name' => $data['presenter_name'] ?? null,
-                'recommender_name' => $data['recommender_name'] ?? null,
-                'approver_name' => $data['approver_name'] ?? null,
-            ]);
+        $maxAttempts = 3;
+        $attempt = 0;
+        while ($attempt < $maxAttempts) {
+            try {
+                return DB::transaction(function () use ($data) {
+                    $order = RepairOrder::create([
+                        'date_bs' => $data['date_bs'],
+                        'user_id' => auth()->id(),
+                        'department_id' => $data['department_id'],
+                        'equipment_name' => $data['equipment_name'],
+                        'problem_description' => $data['items'][0]['problem_description'] ?? ($data['problem_description'] ?? ''),
+                        'estimated_cost' => $data['items'][0]['estimated_cost'] ?? ($data['estimated_cost'] ?? null),
+                        'status' => $data['status'] ?? 'draft',
+                        'remarks' => $data['remarks'] ?? null,
+                        'presenter_name' => $data['presenter_name'] ?? null,
+                        'recommender_name' => $data['recommender_name'] ?? null,
+                        'approver_name' => $data['approver_name'] ?? null,
+                    ]);
 
-            AuditLog::log('repair_order_created', $order);
-            return $order->load(['user', 'department', 'approvals.user']);
-        });
+                    if (!empty($data['items'])) {
+                        foreach ($data['items'] as $item) {
+                            $order->items()->create([
+                                'problem_description' => $item['problem_description'],
+                                'estimated_cost' => $item['estimated_cost'] ?? null,
+                                'approved_cost' => $item['approved_cost'] ?? null,
+                            ]);
+                        }
+                    }
+
+                    AuditLog::log('repair_order_created', $order);
+                    return $order->load(['user', 'department', 'items', 'approvals.user']);
+                });
+            } catch (QueryException $e) {
+                $attempt++;
+                if ($attempt >= $maxAttempts || !str_contains($e->getMessage(), '1062')) {
+                    throw $e;
+                }
+            }
+        }
     }
 
     public function update(int $id, array $data): RepairOrder
@@ -56,16 +78,27 @@ class RepairOrderService
                 'date_bs' => $data['date_bs'] ?? $order->date_bs,
                 'department_id' => $data['department_id'] ?? $order->department_id,
                 'equipment_name' => $data['equipment_name'] ?? $order->equipment_name,
-                'problem_description' => $data['problem_description'] ?? $order->problem_description,
-                'estimated_cost' => $data['estimated_cost'] ?? $order->estimated_cost,
+                'problem_description' => $data['items'][0]['problem_description'] ?? ($data['problem_description'] ?? $order->problem_description),
+                'estimated_cost' => $data['items'][0]['estimated_cost'] ?? ($data['estimated_cost'] ?? $order->estimated_cost),
                 'remarks' => $data['remarks'] ?? $order->remarks,
                 'presenter_name' => $data['presenter_name'] ?? $order->presenter_name,
                 'recommender_name' => $data['recommender_name'] ?? $order->recommender_name,
                 'approver_name' => $data['approver_name'] ?? $order->approver_name,
             ]);
 
+            if (isset($data['items'])) {
+                $order->items()->delete();
+                foreach ($data['items'] as $item) {
+                    $order->items()->create([
+                        'problem_description' => $item['problem_description'],
+                        'estimated_cost' => $item['estimated_cost'] ?? null,
+                        'approved_cost' => $item['approved_cost'] ?? null,
+                    ]);
+                }
+            }
+
             AuditLog::log('repair_order_updated', $order);
-            return $order->load(['user', 'department', 'approvals.user']);
+            return $order->load(['user', 'department', 'items', 'approvals.user']);
         });
     }
 
@@ -82,7 +115,8 @@ class RepairOrderService
             $order = $this->findById($id);
             $order->update(['status' => 'submitted']);
             AuditLog::log('repair_order_submitted', $order);
-            return $order->load(['user', 'department', 'approvals.user']);
+            return $order->load(['user', 'department', 'items', 'approvals.user']);
         });
     }
 }
+

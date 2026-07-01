@@ -6,6 +6,7 @@ use App\Helpers\NepaliDateHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class RepairOrder extends Model
 {
@@ -28,9 +29,6 @@ class RepairOrder extends Model
     {
         parent::boot();
         static::creating(function ($model) {
-            if (empty($model->repair_number)) {
-                $model->repair_number = static::generateRepairNumber();
-            }
             if (empty($model->date_ad) && !empty($model->date_bs)) {
                 $model->date_ad = NepaliDateHelper::toAD($model->date_bs);
             }
@@ -42,12 +40,21 @@ class RepairOrder extends Model
 
     public static function generateRepairNumber(): string
     {
-        $prefix = 'RO-' . bsDate(now(), 'Y') . '-';
-        $last = static::where('repair_number', 'like', $prefix . '%')
-            ->orderBy('id', 'desc')
-            ->value('repair_number');
-        $num = $last ? (int) substr($last, -4) + 1 : 1;
-        return $prefix . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
+        $prefix = 'RO-' . bsDate(now(), 'Y');
+        $updated = DB::update(
+            'UPDATE form_sequences SET next_number = LAST_INSERT_ID(next_number + 1), updated_at = NOW() WHERE prefix = ?',
+            [$prefix]
+        );
+        if ($updated === 0) {
+            DB::table('form_sequences')->insert([
+                'prefix' => $prefix,
+                'next_number' => 2,
+            ]);
+            $num = 1;
+        } else {
+            $num = (int) DB::selectOne('SELECT LAST_INSERT_ID() as id')->id;
+        }
+        return $prefix . '-' . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
     }
 
     public function user()
@@ -63,6 +70,11 @@ class RepairOrder extends Model
     public function approvals()
     {
         return $this->morphMany(Approval::class, 'approvable');
+    }
+
+    public function items()
+    {
+        return $this->hasMany(RepairOrderItem::class);
     }
 
     public function scopeByDepartment($query, $departmentId)

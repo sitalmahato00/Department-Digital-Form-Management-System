@@ -5,10 +5,12 @@ export interface RepairOrderPayload {
   date_bs: string
   department_id: number
   equipment_name: string
-  problem_description: string
-  estimated_cost?: number
+  presenter_name?: string
+  recommender_name?: string
+  approver_name?: string
   remarks?: string
   status?: string
+  items?: { problem_description: string; estimated_cost?: number; approved_cost?: number }[]
 }
 
 export const repairOrderService = {
@@ -30,10 +32,6 @@ export const repairOrderService = {
   async update(id: number, data: Partial<RepairOrderPayload>) {
     const res = await api.put<ApiResponse<RepairOrder>>(`/forms/repair-orders/${id}`, data)
     return res.data.data
-  },
-
-  async delete(id: number) {
-    await api.delete(`/forms/repair-orders/${id}`)
   },
 
   async delete(id: number) {

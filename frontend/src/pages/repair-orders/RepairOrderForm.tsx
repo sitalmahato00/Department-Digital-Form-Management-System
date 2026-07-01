@@ -1,29 +1,34 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { repairOrderService } from '@/services/repair-order.service'
 import { t } from '@/i18n'
 import { useAuth } from '@/stores/auth'
-import { Save, Send, Printer, FileDown, ArrowLeft } from 'lucide-react'
+import { Save, Send, Printer, FileDown, ArrowLeft, Plus } from 'lucide-react'
 import { NepaliDatePicker } from '@/components/nepali-date/NepaliDatePicker'
 import { RepairOrderPrintForm } from '@/components/forms/RepairOrderPrintForm'
 import type { Department } from '@/types'
 import api from '@/lib/api'
 import type { ApiResponse } from '@/types'
 
+const itemSchema = z.object({
+  problem_description: z.string().min(1, 'Required'),
+  estimated_cost: z.number().optional(),
+  approved_cost: z.number().optional(),
+})
+
 const formSchema = z.object({
   date_bs: z.string().min(1, 'Required'),
   department_id: z.number().min(1, 'Required'),
   equipment_name: z.string().min(1, 'Required'),
-  problem_description: z.string().min(1, 'Required'),
-  estimated_cost: z.number().optional(),
   presenter_name: z.string().optional(),
   recommender_name: z.string().optional(),
   approver_name: z.string().optional(),
   remarks: z.string().optional(),
+  items: z.array(itemSchema).min(1, 'At least one item required'),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -50,33 +55,40 @@ export function RepairOrderForm() {
     enabled: isEdit,
   })
 
-  const { register, handleSubmit, setValue, getValues, watch, formState: { errors }, reset } = useForm<FormData>({
+  const { register, handleSubmit, setValue, getValues, watch, control, formState: { errors }, reset } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date_bs: '',
       department_id: 0,
       equipment_name: '',
-      problem_description: '',
-      estimated_cost: undefined,
       presenter_name: '',
       recommender_name: '',
       approver_name: '',
       remarks: '',
+      items: [{ problem_description: '', estimated_cost: undefined, approved_cost: undefined }],
     },
   })
 
+  const { fields, append, remove } = useFieldArray({ control, name: 'items' })
+
   useEffect(() => {
     if (formData) {
+      const items = (formData as any).items?.length > 0
+        ? (formData as any).items.map((it: any) => ({
+            problem_description: it.problem_description,
+            estimated_cost: it.estimated_cost ?? undefined,
+            approved_cost: it.approved_cost ?? undefined,
+          }))
+        : [{ problem_description: formData.problem_description, estimated_cost: formData.estimated_cost ?? undefined, approved_cost: (formData as any).approved_cost ?? undefined }]
       reset({
         date_bs: formData.date_bs,
         department_id: formData.department_id,
         equipment_name: formData.equipment_name,
-        problem_description: formData.problem_description,
-        estimated_cost: formData.estimated_cost,
         presenter_name: (formData as any).presenter_name || '',
         recommender_name: (formData as any).recommender_name || '',
         approver_name: (formData as any).approver_name || '',
         remarks: formData.remarks || '',
+        items,
       })
     }
   }, [formData, reset])
@@ -111,16 +123,27 @@ export function RepairOrderForm() {
   const onSubmitSubmit = (data: FormData) => submitMutation.mutate(data)
 
   const handleChange = useCallback((field: string, value: any) => {
-    if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
+    if (field.startsWith('items.')) {
+      const parsed = field.endsWith('estimated_cost') || field.endsWith('approved_cost')
+        ? (value === '' || value === undefined || value === null ? undefined : Number(value))
+        : value
+      setValue(field as any, parsed, { shouldValidate: true })
+    } else if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
     else if (field === 'department_id') setValue('department_id', value)
     else if (field === 'equipment_name') setValue('equipment_name', value)
-    else if (field === 'problem_description') setValue('problem_description', value)
-    else if (field === 'estimated_cost') setValue('estimated_cost', value)
     else if (field === 'presenter_name') setValue('presenter_name', value)
     else if (field === 'recommender_name') setValue('recommender_name', value)
     else if (field === 'approver_name') setValue('approver_name', value)
     else if (field === 'remarks') setValue('remarks', value)
   }, [setValue])
+
+  const handleAppendItem = useCallback(() => {
+    append({ problem_description: '', estimated_cost: undefined, approved_cost: undefined })
+  }, [append])
+
+  const handleRemoveItem = useCallback((index: number) => {
+    if (fields.length > 1) remove(index)
+  }, [fields.length, remove])
 
   return (
     <div className="space-y-6">
@@ -172,6 +195,9 @@ export function RepairOrderForm() {
           } as any}
           departments={departments}
           onChange={handleChange}
+          onAppendItem={handleAppendItem}
+          onRemoveItem={handleRemoveItem}
+          itemsCount={fields.length}
         />
 
         <div className="flex items-center justify-between">

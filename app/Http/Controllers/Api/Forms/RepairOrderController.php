@@ -47,6 +47,10 @@ class RepairOrderController extends Controller
                 'presenter_name' => 'nullable|string|max:255',
                 'recommender_name' => 'nullable|string|max:255',
                 'approver_name' => 'nullable|string|max:255',
+                'items' => 'nullable|array',
+                'items.*.problem_description' => 'required|string',
+                'items.*.estimated_cost' => 'nullable|numeric|min:0',
+                'items.*.approved_cost' => 'nullable|numeric|min:0',
             ]);
 
             $result = $this->repairOrderService->create($validated);
@@ -69,6 +73,10 @@ class RepairOrderController extends Controller
                 'presenter_name' => 'nullable|string|max:255',
                 'recommender_name' => 'nullable|string|max:255',
                 'approver_name' => 'nullable|string|max:255',
+                'items' => 'nullable|array',
+                'items.*.problem_description' => 'sometimes|string',
+                'items.*.estimated_cost' => 'nullable|numeric|min:0',
+                'items.*.approved_cost' => 'nullable|numeric|min:0',
             ]);
 
             $result = $this->repairOrderService->update($id, $validated);

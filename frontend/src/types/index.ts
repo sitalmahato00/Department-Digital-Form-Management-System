@@ -71,8 +71,17 @@ export interface RepairOrder {
   recommender_name?: string;
   approver_name?: string;
   approvals: Approval[];
+  items: RepairOrderItem[];
   created_at: string;
   updated_at: string;
+}
+
+export interface RepairOrderItem {
+  id: number;
+  repair_order_id: number;
+  problem_description: string;
+  estimated_cost?: number;
+  approved_cost?: number;
 }
 
 export interface Approval {
