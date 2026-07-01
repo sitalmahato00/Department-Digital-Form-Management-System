@@ -34,7 +34,9 @@ class RepairOrderService
         while ($attempt < $maxAttempts) {
             try {
                 return DB::transaction(function () use ($data) {
+                    $repairNumber = RepairOrder::generateRepairNumber();
                     $order = RepairOrder::create([
+                        'repair_number' => $repairNumber,
                         'date_bs' => $data['date_bs'],
                         'user_id' => auth()->id(),
                         'department_id' => $data['department_id'],
