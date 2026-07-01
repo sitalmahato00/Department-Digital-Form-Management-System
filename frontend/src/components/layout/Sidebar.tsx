@@ -7,6 +7,7 @@ import { t } from '@/i18n'
 import { useAuth } from '@/stores/auth'
 import { useLocale } from '@/hooks/useLocale'
 import { cn } from '@/lib/utils'
+import mmplogo from '@/assets/mmplogo.jpeg'
 
 interface SidebarProps {
   collapsed: boolean
@@ -34,9 +35,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <div className={cn('flex h-16 items-center border-b px-4', collapsed ? 'justify-center' : 'justify-between')}>
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white text-xs font-bold">
-              MMP
-            </div>
+            <img src={mmplogo} alt="MMP" className="h-9 w-9 rounded-lg object-cover" />
             <div>
               <p className="text-sm font-bold text-gray-900 leading-tight">MMP</p>
               <p className="text-[10px] text-muted leading-tight">{t('app.name')}</p>

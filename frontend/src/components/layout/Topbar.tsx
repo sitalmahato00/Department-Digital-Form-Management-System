@@ -37,7 +37,6 @@ export function Topbar() {
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-            <p className="text-xs text-muted">{user?.roles?.[0]}</p>
           </div>
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white text-sm font-medium">
             {user?.name?.charAt(0)?.toUpperCase() || <User className="h-5 w-5" />}

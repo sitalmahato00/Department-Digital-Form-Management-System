@@ -15,6 +15,7 @@ class RepairOrder extends Model
         'repair_number', 'date_bs', 'date_ad', 'user_id',
         'department_id', 'equipment_name', 'problem_description',
         'estimated_cost', 'approved_cost', 'status', 'remarks',
+        'presenter_name', 'recommender_name', 'approver_name',
     ];
 
     protected $casts = [

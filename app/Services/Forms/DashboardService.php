@@ -2,9 +2,10 @@
 
 namespace App\Services\Forms;
 
+use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\MaterialRequest;
 use App\Models\RepairOrder;
-use App\Models\AuditLog;
 
 class DashboardService
 {
@@ -30,10 +31,16 @@ class DashboardService
             SUM(CASE WHEN status = 'printed' THEN 1 ELSE 0 END) as printed
         ")->first();
 
+        $materialTotal = $materialCounts->total ?? 0;
+        $repairTotal = $repairCounts->total ?? 0;
+
+        $pendingApprovals = Approval::where('status', 'pending')->count();
+
         $recentMaterials = MaterialRequest::with(['user', 'department'])
             ->orderBy('created_at', 'desc')->limit(5)->get()
             ->map(fn($m) => [
-                'id' => $m->id,
+                'id' => 'material-' . $m->id,
+                'original_id' => $m->id,
                 'number' => $m->request_number,
                 'type' => 'material',
                 'applicant' => $m->user?->name,
@@ -45,7 +52,8 @@ class DashboardService
         $recentRepairs = RepairOrder::with(['user', 'department'])
             ->orderBy('created_at', 'desc')->limit(5)->get()
             ->map(fn($r) => [
-                'id' => $r->id,
+                'id' => 'repair-' . $r->id,
+                'original_id' => $r->id,
                 'number' => $r->repair_number,
                 'type' => 'repair',
                 'applicant' => $r->user?->name,
@@ -68,7 +76,10 @@ class DashboardService
             ]);
 
         return [
-            'total_requests' => ($materialCounts->total ?? 0) + ($repairCounts->total ?? 0),
+            'total_requests' => $materialTotal + $repairTotal,
+            'material_requests' => $materialTotal,
+            'repair_orders' => $repairTotal,
+            'pending_approvals' => $pendingApprovals,
             'draft' => ($materialCounts->draft ?? 0) + ($repairCounts->draft ?? 0),
             'pending' => ($materialCounts->submitted ?? 0) + ($repairCounts->submitted ?? 0),
             'recommended' => ($materialCounts->recommended ?? 0) + ($repairCounts->recommended ?? 0),

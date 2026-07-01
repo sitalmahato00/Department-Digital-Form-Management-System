@@ -41,7 +41,7 @@ class MaterialRequestService
                 $request->items()->create([
                     'item_name' => $item['item_name'],
                     'specification' => $item['specification'] ?? null,
-                    'unit' => $item['unit'],
+                    'unit' => $item['unit'] ?? '',
                     'quantity' => $item['quantity'],
                     'remarks' => $item['remarks'] ?? null,
                 ]);
@@ -68,7 +68,7 @@ class MaterialRequestService
                     $request->items()->create([
                         'item_name' => $item['item_name'],
                         'specification' => $item['specification'] ?? null,
-                        'unit' => $item['unit'],
+                        'unit' => $item['unit'] ?? '',
                         'quantity' => $item['quantity'],
                         'remarks' => $item['remarks'] ?? null,
                     ]);

@@ -44,7 +44,7 @@ class MaterialRequestController extends Controller
                 'items' => 'required|array|min:1',
                 'items.*.item_name' => 'required|string',
                 'items.*.specification' => 'nullable|string',
-                'items.*.unit' => 'required|string',
+                'items.*.unit' => 'nullable|string',
                 'items.*.quantity' => 'required|integer|min:1',
                 'items.*.remarks' => 'nullable|string',
             ]);
@@ -66,7 +66,7 @@ class MaterialRequestController extends Controller
                 'items' => 'sometimes|array|min:1',
                 'items.*.item_name' => 'required_with:items|string',
                 'items.*.specification' => 'nullable|string',
-                'items.*.unit' => 'required_with:items|string',
+                'items.*.unit' => 'nullable|string',
                 'items.*.quantity' => 'required_with:items|integer|min:1',
                 'items.*.remarks' => 'nullable|string',
             ]);

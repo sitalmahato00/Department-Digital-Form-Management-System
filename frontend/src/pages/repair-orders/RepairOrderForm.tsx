@@ -1,14 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { repairOrderService } from '@/services/repair-order.service'
-import { NepaliDatePicker } from '@/components/nepali-date/NepaliDatePicker'
 import { t } from '@/i18n'
 import { useAuth } from '@/stores/auth'
 import { Save, Send, Printer, FileDown, ArrowLeft } from 'lucide-react'
+import { NepaliDatePicker } from '@/components/nepali-date/NepaliDatePicker'
 import { RepairOrderPrintForm } from '@/components/forms/RepairOrderPrintForm'
 import type { Department } from '@/types'
 import api from '@/lib/api'
@@ -34,6 +34,7 @@ export function RepairOrderForm() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user } = useAuth()
+  const [error, setError] = useState('')
 
   const { data: departments } = useQuery({
     queryKey: ['departments'],
@@ -49,7 +50,7 @@ export function RepairOrderForm() {
     enabled: isEdit,
   })
 
-  const { register, handleSubmit, setValue, watch, formState: { errors }, reset } = useForm<FormData>({
+  const { register, handleSubmit, setValue, getValues, watch, formState: { errors }, reset } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date_bs: '',
@@ -89,6 +90,9 @@ export function RepairOrderForm() {
       queryClient.invalidateQueries({ queryKey: ['repair-orders'] })
       navigate('/repair-orders')
     },
+    onError: (err: any) => {
+      setError(err?.response?.data?.message || 'Failed to save')
+    },
   })
 
   const submitMutation = useMutation({
@@ -98,11 +102,25 @@ export function RepairOrderForm() {
       queryClient.invalidateQueries({ queryKey: ['repair-orders'] })
       navigate('/repair-orders')
     },
+    onError: (err: any) => {
+      setError(err?.response?.data?.message || 'Failed to submit')
+    },
   })
 
-  const onSubmit = (data: FormData) => mutation.mutate(data)
+  const onSaveDraft = (data: FormData) => mutation.mutate(data)
   const onSubmitSubmit = (data: FormData) => submitMutation.mutate(data)
-  const handleDateChange = (v: string) => setValue('date_bs', v)
+
+  const handleChange = useCallback((field: string, value: any) => {
+    if (field === 'date_bs') setValue('date_bs', value, { shouldValidate: true })
+    else if (field === 'department_id') setValue('department_id', value)
+    else if (field === 'equipment_name') setValue('equipment_name', value)
+    else if (field === 'problem_description') setValue('problem_description', value)
+    else if (field === 'estimated_cost') setValue('estimated_cost', value)
+    else if (field === 'presenter_name') setValue('presenter_name', value)
+    else if (field === 'recommender_name') setValue('recommender_name', value)
+    else if (field === 'approver_name') setValue('approver_name', value)
+    else if (field === 'remarks') setValue('remarks', value)
+  }, [setValue])
 
   return (
     <div className="space-y-6">
@@ -115,33 +133,45 @@ export function RepairOrderForm() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Use the print-style full-page form as the editor. Bind via onChange to react-hook-form. */}
+      {error && (
+        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>
+      )}
+
+      <form onSubmit={handleSubmit(onSaveDraft)} className="space-y-6">
+        <div className="card print:hidden">
+          <div className="card-body">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <NepaliDatePicker
+                value={watch('date_bs')}
+                onChange={v => setValue('date_bs', v, { shouldValidate: true })}
+                label={t('repairOrder.date')}
+                error={errors.date_bs?.message}
+              />
+              <div>
+                <label className="form-label">{t('repairOrder.department')}</label>
+                <select
+                  {...register('department_id', { valueAsNumber: true })}
+                  className="form-input"
+                >
+                  <option value={0}>— {t('common.search')} —</option>
+                  {departments?.map((d: Department) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+                {errors.department_id && <p className="form-error">{errors.department_id.message}</p>}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <RepairOrderPrintForm
           form={{
-            date_bs: watch('date_bs'),
-            department_id: watch('department_id'),
-            equipment_name: watch('equipment_name'),
-            problem_description: watch('problem_description'),
-            estimated_cost: watch('estimated_cost'),
-            remarks: watch('remarks'),
+            ...getValues(),
             user: { name: user?.name },
             approvals: [],
           } as any}
           departments={departments}
-          onChange={(field, value) => {
-            // map fields to react-hook-form values
-            if (field === 'date_bs') setValue('date_bs', value)
-            else if (field === 'department_id') setValue('department_id', value)
-            if (field === 'equipment_name') setValue('equipment_name', value)
-            else if (field === 'problem_description') setValue('problem_description', value)
-            else if (field === 'estimated_cost') setValue('estimated_cost', value)
-            else if (field === 'approved_cost') setValue('remarks', value)
-            else if (field === 'presenter_name') setValue('presenter_name', value)
-            else if (field === 'recommender_name') setValue('recommender_name', value)
-            else if (field === 'approver_name') setValue('approver_name', value)
-            else setValue(field as any, value)
-          }}
+          onChange={handleChange}
         />
 
         <div className="flex items-center justify-between">

@@ -7,6 +7,7 @@ import { useAuth } from '@/stores/auth'
 import { useLocale } from '@/hooks/useLocale'
 import { t } from '@/i18n'
 import { Languages } from 'lucide-react'
+import mmplogo from '@/assets/mmplogo.jpeg'
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -41,9 +42,7 @@ export function LoginPage() {
       <div className="w-full max-w-md">
         <div className="card p-8">
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary text-white text-2xl font-bold">
-              MMP
-            </div>
+            <img src={mmplogo} alt="MMP" className="mx-auto mb-4 h-20 w-20 rounded-full object-cover" />
             <h1 className="text-xl font-bold text-gray-900">{t('app.fullName')}</h1>
             <p className="mt-1 text-sm text-muted">{t('app.subtitle')}</p>
             <p className="text-xs text-muted">Hatimuda, Morang, Nepal</p>

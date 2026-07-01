@@ -19,6 +19,9 @@ return new class extends Migration
             $table->text('problem_description');
             $table->decimal('estimated_cost', 12, 2)->nullable();
             $table->decimal('approved_cost', 12, 2)->nullable();
+            $table->string('presenter_name')->nullable();
+            $table->string('recommender_name')->nullable();
+            $table->string('approver_name')->nullable();
             $table->string('status')->default('draft');
             $table->text('remarks')->nullable();
             $table->timestamps();

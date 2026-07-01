@@ -109,12 +109,15 @@ export interface ApiResponse<T> {
 
 export interface DashboardStats {
   total_requests: number;
+  material_requests: number;
+  repair_orders: number;
+  pending_approvals: number;
+  draft: number;
   pending: number;
   recommended: number;
   approved: number;
   rejected: number;
   printed: number;
-  draft: number;
   recent_forms: (MaterialRequest | RepairOrder)[];
   recent_activities: ActivityLog[];
 }

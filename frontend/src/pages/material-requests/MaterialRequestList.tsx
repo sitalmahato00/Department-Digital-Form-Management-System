@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Printer, FileDown, Copy, Trash2, FileText, ShoppingCart, X } from 'lucide-react'
+import { Plus, FileDown, Trash2, FileText, ShoppingCart, X } from 'lucide-react'
 import { materialRequestService } from '@/services/material-request.service'
 import { DataTable } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -50,23 +50,9 @@ export function MaterialRequestList() {
         <button 
           onClick={(e) => { e.stopPropagation(); materialRequestService.downloadPdf(item.id) }}
           className="btn-secondary px-2 py-1 text-xs hover:text-green-600 transition"
-          title="Download"
+          title="Download PDF"
         >
           <FileDown className="h-3 w-3" />
-        </button>
-        <button 
-          onClick={(e) => { e.stopPropagation(); materialRequestService.duplicate(item.id) }}
-          className="btn-secondary px-2 py-1 text-xs hover:text-purple-600 transition"
-          title="Duplicate"
-        >
-          <Copy className="h-3 w-3" />
-        </button>
-        <button 
-          onClick={(e) => { e.stopPropagation(); materialRequestService.printPdf(item.id) }}
-          className="btn-secondary px-2 py-1 text-xs hover:text-orange-600 transition"
-          title="Print"
-        >
-          <Printer className="h-3 w-3" />
         </button>
         <button 
           onClick={(e) => { e.stopPropagation(); setDeleteId(item.id) }}

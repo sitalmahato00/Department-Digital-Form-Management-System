@@ -7,7 +7,6 @@
 
 import React from 'react'
 import type { RepairOrder, Approval, Department } from '@/types'
-import { NepaliDatePicker } from '@/components/nepali-date/NepaliDatePicker'
 
 interface Props {
   form: RepairOrder
@@ -92,7 +91,7 @@ export function RepairOrderPrintForm({ form, onChange, departments }: Props) {
       return (
         <textarea
           className="ro-print-textarea"
-          value={String(v)}
+          defaultValue={String(v)}
           onChange={e => onChange!(field, e.target.value)}
           style={style}
         />
@@ -102,7 +101,7 @@ export function RepairOrderPrintForm({ form, onChange, departments }: Props) {
       return (
         <input
           className="ro-print-input"
-          value={String(v)}
+          defaultValue={String(v)}
           onChange={e => onChange!(field, e.target.value)}
           style={style}
         />
@@ -128,7 +127,7 @@ export function RepairOrderPrintForm({ form, onChange, departments }: Props) {
       return (
         <input
           className="ro-print-input"
-          value={v}
+          defaultValue={v}
           onChange={e => onChange!(field, e.target.value)}
           style={{ flex: 1, minWidth: '50mm', ...style }}
         />
@@ -153,33 +152,6 @@ export function RepairOrderPrintForm({ form, onChange, departments }: Props) {
           <p className="ro-college-address">हात्तिमुडा, मोरङ</p>
           <p className="ro-form-title">मर्मत आदेश</p>
         </div>
-
-        {/* Screen-only: मिति + विभाग (not on paper form) */}
-        {isEditable && (
-          <div className="ro-screen-only" style={{ display: 'flex', gap: '12pt' }}>
-            <div style={{ flex: 1 }}>
-              <label>मिति</label>
-              <NepaliDatePicker value={form.date_bs ?? ''} onChange={v => onChange!('date_bs', v)} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <label>विभाग</label>
-              {departments && departments.length ? (
-                <select
-                  value={(form.department_id as any) ?? ''}
-                  onChange={e => onChange!('department_id', Number(e.target.value))}
-                  style={{ width: '100%', padding: '3px 6px', borderRadius: 4, border: '1px solid #ccc', fontFamily: 'inherit', fontSize: 'inherit' }}
-                >
-                  <option value="">— छान्नुहोस् —</option>
-                  {departments.map(d => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
-                  ))}
-                </select>
-              ) : (
-                <input className="ro-print-input" value={form.department?.name ?? ''} onChange={e => onChange!('department_name', e.target.value)} />
-              )}
-            </div>
-          </div>
-        )}
 
         {/* ══ श्रीमान् ........ ज्यू ══ */}
         <div className="ro-shree-row">

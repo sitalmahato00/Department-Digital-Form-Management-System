@@ -38,6 +38,9 @@ class RepairOrderService
                 'estimated_cost' => $data['estimated_cost'] ?? null,
                 'status' => $data['status'] ?? 'draft',
                 'remarks' => $data['remarks'] ?? null,
+                'presenter_name' => $data['presenter_name'] ?? null,
+                'recommender_name' => $data['recommender_name'] ?? null,
+                'approver_name' => $data['approver_name'] ?? null,
             ]);
 
             AuditLog::log('repair_order_created', $order);
@@ -56,6 +59,9 @@ class RepairOrderService
                 'problem_description' => $data['problem_description'] ?? $order->problem_description,
                 'estimated_cost' => $data['estimated_cost'] ?? $order->estimated_cost,
                 'remarks' => $data['remarks'] ?? $order->remarks,
+                'presenter_name' => $data['presenter_name'] ?? $order->presenter_name,
+                'recommender_name' => $data['recommender_name'] ?? $order->recommender_name,
+                'approver_name' => $data['approver_name'] ?? $order->approver_name,
             ]);
 
             AuditLog::log('repair_order_updated', $order);

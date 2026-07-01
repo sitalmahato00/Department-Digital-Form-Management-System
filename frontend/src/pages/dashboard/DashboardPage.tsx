@@ -7,12 +7,14 @@ import { DataTable } from '@/components/ui/DataTable'
 import { t } from '@/i18n'
 import { formatBsDate } from '@/lib/utils'
 import {
-  FileText, Clock, ThumbsUp, CheckCircle2, XCircle, Printer, FileEdit, Wrench,
+  ClipboardList, Wrench, ClipboardCheck, BarChart3,
+  FileEdit, Clock, ThumbsUp, CheckCircle2, XCircle,
 } from 'lucide-react'
 import type { ActivityLog } from '@/types'
 
 interface RecentForm {
-  id: number
+  id: string
+  original_id: number
   number: string
   type: string
   applicant: string
@@ -29,19 +31,19 @@ export function DashboardPage() {
   })
 
   const recentFormsColumns: { key: string; header: string; render: (item: RecentForm) => React.ReactNode }[] = [
-    { key: 'number', header: 'Form No', render: (item: RecentForm) => (
+    { key: 'number', header: 'Form No', render: (item) => (
       <span className="font-medium">{item.number}</span>
     )},
-    { key: 'type', header: 'Type', render: (item: RecentForm) => (
+    { key: 'type', header: 'Type', render: (item) => (
       <span className={item.type === 'material' ? 'text-blue-600' : 'text-orange-600'}>
         {item.type === 'material' ? 'Material' : 'Repair'}
       </span>
     )},
     { key: 'department', header: t('materialRequest.department') },
-    { key: 'status', header: t('common.status'), render: (item: RecentForm) => (
+    { key: 'status', header: t('common.status'), render: (item) => (
       <StatusBadge status={item.status} />
     )},
-    { key: 'date_bs', header: t('materialRequest.date'), render: (item: RecentForm) => (
+    { key: 'date_bs', header: t('materialRequest.date'), render: (item) => (
       <span className="text-sm text-muted">{formatBsDate(item.date_bs)}</span>
     )},
   ]
@@ -53,14 +55,42 @@ export function DashboardPage() {
         <p className="page-subtitle">{t('dashboard.quickActions')}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-        <StatCard title={t('dashboard.totalForms')} value={stats?.total_requests ?? 0} icon={FileText} color="text-gray-600" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title={t('dashboard.materialRequests')}
+          value={stats?.material_requests ?? 0}
+          icon={ClipboardList}
+          color="text-blue-600"
+          onClick={() => navigate('/material-requests')}
+        />
+        <StatCard
+          title={t('dashboard.repairOrders')}
+          value={stats?.repair_orders ?? 0}
+          icon={Wrench}
+          color="text-orange-600"
+          onClick={() => navigate('/repair-orders')}
+        />
+        <StatCard
+          title={t('dashboard.pendingApprovals')}
+          value={stats?.pending_approvals ?? 0}
+          icon={ClipboardCheck}
+          color="text-amber-600"
+          onClick={() => navigate('/approvals')}
+        />
+        <StatCard
+          title={t('dashboard.totalForms')}
+          value={stats?.total_requests ?? 0}
+          icon={BarChart3}
+          color="text-purple-600"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard title={t('dashboard.draft')} value={stats?.draft ?? 0} icon={FileEdit} color="text-gray-500" />
         <StatCard title={t('dashboard.pending')} value={stats?.pending ?? 0} icon={Clock} color="text-blue-600" />
-        <StatCard title={t('dashboard.recommended')} value={stats?.recommended ?? 0} icon={ThumbsUp} color="text-yellow-600" />
+        <StatCard title={t('dashboard.recommended')} value={stats?.recommended ?? 0} icon={ThumbsUp} color="text-amber-600" />
         <StatCard title={t('dashboard.approved')} value={stats?.approved ?? 0} icon={CheckCircle2} color="text-green-600" />
         <StatCard title={t('dashboard.rejected')} value={stats?.rejected ?? 0} icon={XCircle} color="text-red-600" />
-        <StatCard title={t('dashboard.printed')} value={stats?.printed ?? 0} icon={Printer} color="text-purple-600" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -75,7 +105,7 @@ export function DashboardPage() {
               isLoading={isLoading}
               onRowClick={(item: RecentForm) => {
                 const base = item.type === 'material' ? 'material-requests' : 'repair-orders'
-                navigate(`/${base}/${item.id}`)
+                navigate(`/${base}/${item.original_id}`)
               }}
             />
           </div>
@@ -91,7 +121,7 @@ export function DashboardPage() {
                 onClick={() => navigate('/material-requests/create')}
                 className="btn-primary w-full justify-start gap-2"
               >
-                <FileEdit className="h-4 w-4" />
+                <ClipboardList className="h-4 w-4" />
                 {t('dashboard.newMaterialRequest')}
               </button>
               <button
@@ -100,6 +130,20 @@ export function DashboardPage() {
               >
                 <Wrench className="h-4 w-4" />
                 {t('dashboard.newRepairOrder')}
+              </button>
+              <button
+                onClick={() => navigate('/approvals')}
+                className="btn-outline w-full justify-start gap-2"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                {t('dashboard.goToApprovals')}
+              </button>
+              <button
+                onClick={() => navigate('/reports')}
+                className="btn-outline w-full justify-start gap-2"
+              >
+                <BarChart3 className="h-4 w-4" />
+                {t('dashboard.goToReports')}
               </button>
             </div>
           </div>

@@ -26,7 +26,10 @@ const en: Record<string, string> = {
 
   'dashboard.title': 'Dashboard',
   'dashboard.totalForms': 'Total Forms',
-  'dashboard.pending': 'Pending',
+  'dashboard.materialRequests': 'Material Requests',
+  'dashboard.repairOrders': 'Repair Orders',
+  'dashboard.pendingApprovals': 'Pending Approvals',
+  'dashboard.pending': 'Submitted',
   'dashboard.recommended': 'Recommended',
   'dashboard.approved': 'Approved',
   'dashboard.rejected': 'Rejected',
@@ -37,6 +40,9 @@ const en: Record<string, string> = {
   'dashboard.quickActions': 'Quick Actions',
   'dashboard.newMaterialRequest': 'New Material Request',
   'dashboard.newRepairOrder': 'New Repair Order',
+  'dashboard.goToApprovals': 'Go to Approvals',
+  'dashboard.goToReports': 'Go to Reports',
+  'dashboard.goToSettings': 'Go to Settings',
 
   'materialRequest.title': 'Material Requests',
   'materialRequest.create': 'New Material Request',
@@ -77,6 +83,9 @@ const en: Record<string, string> = {
   'repairOrder.submit': 'Submit',
   'repairOrder.print': 'Print',
   'repairOrder.downloadPdf': 'Download PDF',
+  'repairOrder.presenter_name': 'Presenter Name',
+  'repairOrder.recommender_name': 'Recommender Name',
+  'repairOrder.approver_name': 'Approver Name',
 
   'approval.title': 'Approvals',
   'approval.pending': 'Pending Approvals',

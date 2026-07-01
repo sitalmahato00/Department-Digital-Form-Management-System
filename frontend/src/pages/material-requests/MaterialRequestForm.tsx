@@ -3,7 +3,7 @@
  * Create / Edit form — exact भाग फारम paper layout.
  * All fields blank and manually fillable. No auto-fill from profile.
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm, useFieldArray } from 'react-hook-form'
@@ -54,6 +54,7 @@ export function MaterialRequestForm() {
   const isEdit = !!id
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [error, setError] = useState('')
 
   const { data: departments } = useQuery({
     queryKey: ['departments'],
@@ -109,6 +110,9 @@ export function MaterialRequestForm() {
       queryClient.invalidateQueries({ queryKey: ['material-requests'] })
       navigate('/material-requests')
     },
+    onError: (err: any) => {
+      setError(err?.response?.data?.message || 'Failed to save')
+    },
   })
 
   const submitMutation = useMutation({
@@ -117,6 +121,9 @@ export function MaterialRequestForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-requests'] })
       navigate('/material-requests')
+    },
+    onError: (err: any) => {
+      setError(err?.response?.data?.message || 'Failed to submit')
     },
   })
 
@@ -129,6 +136,10 @@ export function MaterialRequestForm() {
 
   return (
     <div>
+      {error && (
+        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 mb-4">{error}</div>
+      )}
+
       {/* Action bar */}
       <div className="flex items-center justify-between mb-4 print:hidden">
         <div className="flex items-center gap-3">

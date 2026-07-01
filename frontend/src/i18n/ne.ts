@@ -26,7 +26,10 @@ const ne: Record<string, string> = {
 
   'dashboard.title': 'ड्यासबोर्ड',
   'dashboard.totalForms': 'कुल फारामहरू',
-  'dashboard.pending': 'पेन्डिङ',
+  'dashboard.materialRequests': 'माग फारामहरू',
+  'dashboard.repairOrders': 'मर्मत आदेशहरू',
+  'dashboard.pendingApprovals': 'पेन्डिङ स्वीकृतिहरू',
+  'dashboard.pending': 'पेश गरिएको',
   'dashboard.recommended': 'सिफारिस',
   'dashboard.approved': 'स्वीकृत',
   'dashboard.rejected': 'अस्वीकृत',
@@ -37,6 +40,9 @@ const ne: Record<string, string> = {
   'dashboard.quickActions': 'द्रुत कार्यहरू',
   'dashboard.newMaterialRequest': 'नयाँ माग फाराम',
   'dashboard.newRepairOrder': 'नयाँ मर्मत आदेश',
+  'dashboard.goToApprovals': 'स्वीकृतिहरूमा जानुहोस्',
+  'dashboard.goToReports': 'प्रतिवेदनहरूमा जानुहोस्',
+  'dashboard.goToSettings': 'सेटिङ्गहरूमा जानुहोस्',
 
   'materialRequest.title': 'माग फारामहरू',
   'materialRequest.create': 'नयाँ माग फाराम',
@@ -77,6 +83,9 @@ const ne: Record<string, string> = {
   'repairOrder.submit': 'पेश गर्नुहोस्',
   'repairOrder.print': 'प्रिन्ट गर्नुहोस्',
   'repairOrder.downloadPdf': 'PDF डाउनलोड',
+  'repairOrder.presenter_name': 'पेश गर्नेको नाम',
+  'repairOrder.recommender_name': 'सिफारिस गर्नेको नाम',
+  'repairOrder.approver_name': 'स्वीकृत गर्नेको नाम',
 
   'approval.title': 'स्वीकृतिहरू',
   'approval.pending': 'पेन्डिङ स्वीकृतिहरू',
