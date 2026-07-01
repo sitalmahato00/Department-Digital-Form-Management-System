@@ -22,16 +22,16 @@ export function MaterialRequestPrintForm({ form }: Props) {
     ...Array(Math.max(0, MIN_ROWS - items.length)).fill(null),
   ]
 
-  const [bhagNaam,     setBhagNaam]     = useState('')
-  const [bhagMiti,     setBhagMiti]     = useState('')
-  const [bhagPrayojan, setBhagPrayojan] = useState('')
-  const [sifNaam,      setSifNaam]      = useState('')
-  const [sifMiti,      setSifMiti]      = useState('')
-  const [aadeshMiti,   setAadeshMiti]   = useState('')
-  const [malMiti,      setMalMiti]      = useState('')
-  const [jilliMiti,    setJilliMiti]    = useState('')
-  const [cbK,          setCbK]          = useState(false)
-  const [cbKh,         setCbKh]         = useState(false)
+  const [bhagNaam,     setBhagNaam]     = useState((form as any).bhag_naam ?? '')
+  const [bhagMiti,     setBhagMiti]     = useState((form as any).bhag_miti ?? '')
+  const [bhagPrayojan, setBhagPrayojan] = useState((form as any).bhag_prayojan ?? '')
+  const [sifNaam,      setSifNaam]      = useState((form as any).sif_naam ?? '')
+  const [sifMiti,      setSifMiti]      = useState((form as any).sif_miti ?? '')
+  const [aadeshMiti,   setAadeshMiti]   = useState((form as any).aadesh_miti ?? '')
+  const [malMiti,      setMalMiti]      = useState((form as any).mal_miti ?? '')
+  const [jilliMiti,    setJilliMiti]    = useState((form as any).jilli_miti ?? '')
+  const [cbK,          setCbK]          = useState((form as any).cb_k ?? false)
+  const [cbKh,         setCbKh]         = useState((form as any).cb_kh ?? false)
 
   return (
     <>
@@ -295,7 +295,8 @@ export function MaterialRequestPrintForm({ form }: Props) {
           <input
             className="mrf-input"
             style={{ minWidth: '24pt', maxWidth: '36pt', borderBottom: '1px dotted #000', fontSize: '8pt' }}
-            defaultValue="४०१"
+            value={(form as any).form_no ?? '४०१'}
+            readOnly
           />
         </div>
 
@@ -309,19 +310,21 @@ export function MaterialRequestPrintForm({ form }: Props) {
         <div className="mrf-meta">
           <div className="mrf-shree-wrap">
             <span className="mrf-shree-label">श्री</span>
-            <span className="mrf-shree-line" />
+            <span className="mrf-shree-line">
+              <input className="mrf-input" value={(form as any).shree ?? ''} readOnly />
+            </span>
           </div>
           <div className="mrf-av-block">
             <div className="mrf-av-row">
               <span>आ.व.</span>
               <span className="mrf-av-dotline">
-                <input className="mrf-input" defaultValue={form.date_bs?.substring(0, 7) ?? ''} readOnly />
+                <input className="mrf-input" value={(form as any).fiscal_year ?? form.date_bs?.substring(0, 7) ?? ''} readOnly />
               </span>
             </div>
             <div className="mrf-av-row">
               <span>भाग&nbsp;नं.</span>
               <span className="mrf-av-dotline">
-                <input className="mrf-input" defaultValue={form.request_number} readOnly />
+                <input className="mrf-input" value={(form as any).bhag_no ?? form.request_number} readOnly />
               </span>
             </div>
           </div>
