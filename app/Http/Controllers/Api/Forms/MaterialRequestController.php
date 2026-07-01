@@ -95,6 +95,7 @@ class MaterialRequestController extends Controller
                 'jilli_miti' => 'nullable|string',
                 'cb_k' => 'nullable|boolean',
                 'cb_kh' => 'nullable|boolean',
+                'status' => 'sometimes|string|in:draft,submitted',
                 'remarks' => 'nullable|string',
                 'items' => 'sometimes|array|min:1',
                 'items.*.item_name' => 'required_with:items|string',

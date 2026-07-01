@@ -72,6 +72,7 @@ class RepairOrderController extends Controller
                 'problem_description' => 'sometimes|string',
                 'estimated_cost' => 'nullable|numeric|min:0',
                 'remarks' => 'nullable|string',
+                'status' => 'sometimes|string|in:draft,submitted',
                 'presenter_name' => 'nullable|string|max:255',
                 'recommender_name' => 'nullable|string|max:255',
                 'approver_name' => 'nullable|string|max:255',
