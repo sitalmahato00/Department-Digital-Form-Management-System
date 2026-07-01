@@ -7,7 +7,7 @@ import { DataTable } from '@/components/ui/DataTable'
 import { t } from '@/i18n'
 import { formatBsDate } from '@/lib/utils'
 import {
-  ClipboardList, Wrench, ClipboardCheck, BarChart3,
+  ClipboardList, Wrench, BarChart3,
 } from 'lucide-react'
 import type { ActivityLog } from '@/types'
 
@@ -54,7 +54,7 @@ export function DashboardPage() {
         <p className="page-subtitle">{t('dashboard.quickActions')}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           title={t('dashboard.materialRequests')}
           value={stats?.material_requests ?? 0}
@@ -68,13 +68,6 @@ export function DashboardPage() {
           icon={Wrench}
           color="text-orange-600"
           onClick={() => navigate('/repair-orders')}
-        />
-        <StatCard
-          title={t('dashboard.pendingApprovals')}
-          value={stats?.pending_approvals ?? 0}
-          icon={ClipboardCheck}
-          color="text-amber-600"
-          onClick={() => navigate('/approvals')}
         />
         <StatCard
           title={t('dashboard.totalForms')}

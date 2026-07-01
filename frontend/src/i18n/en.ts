@@ -28,7 +28,6 @@ const en: Record<string, string> = {
   'dashboard.totalForms': 'Total Forms',
   'dashboard.materialRequests': 'Material Requests',
   'dashboard.repairOrders': 'Repair Orders',
-  'dashboard.pendingApprovals': 'Pending Approvals',
   'dashboard.pending': 'Submitted',
   'dashboard.recommended': 'Recommended',
   'dashboard.approved': 'Approved',

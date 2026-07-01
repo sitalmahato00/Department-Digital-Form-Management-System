@@ -14,8 +14,8 @@ import { RepairOrderDetail } from '@/pages/repair-orders/RepairOrderDetail'
 import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { ProfilePage } from '@/pages/auth/ProfilePage'
 import { ChangePasswordPage } from '@/pages/auth/ChangePasswordPage'
-import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage'
-import { ReportsPage } from '@/pages/reports/ReportsPage'
+// import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage'
+// import { ReportsPage } from '@/pages/reports/ReportsPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
 import { AdminDepartmentsPage } from '@/pages/admin/AdminDepartmentsPage'
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage'
@@ -61,8 +61,8 @@ function AppRoutes() {
         <Route path="/repair-orders/:id" element={<RepairOrderDetail />} />
         <Route path="/repair-orders/:id/edit" element={<RepairOrderForm />} />
         <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/approvals" element={<ApprovalsPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
+        {/* <Route path="/approvals" element={<ApprovalsPage />} /> */}
+        {/* <Route path="/reports" element={<ReportsPage />} /> */}
         <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/admin/departments" element={<AdminDepartmentsPage />} />
         <Route path="/admin/settings" element={<AdminSettingsPage />} />

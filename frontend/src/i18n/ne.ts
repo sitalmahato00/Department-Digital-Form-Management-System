@@ -28,7 +28,6 @@ const ne: Record<string, string> = {
   'dashboard.totalForms': 'कुल फारामहरू',
   'dashboard.materialRequests': 'माग फारामहरू',
   'dashboard.repairOrders': 'मर्मत आदेशहरू',
-  'dashboard.pendingApprovals': 'पेन्डिङ स्वीकृतिहरू',
   'dashboard.pending': 'पेश गरिएको',
   'dashboard.recommended': 'सिफारिस',
   'dashboard.approved': 'स्वीकृत',
