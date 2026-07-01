@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { t } from '@/i18n'
 import { formatBsDate } from '@/lib/utils'
 import { ArrowLeft, Printer, FileDown, Copy, Edit, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Approval } from '@/types'
 
 export function MaterialRequestDetail() {
@@ -20,6 +20,12 @@ export function MaterialRequestDetail() {
     queryFn: () => materialRequestService.getById(Number(id)),
     enabled: !!id,
   })
+
+  useEffect(() => {
+    if (form && new URLSearchParams(window.location.search).get('print') === '1') {
+      setTimeout(() => window.print(), 300)
+    }
+  }, [form])
 
   const deleteMutation = useMutation({
     mutationFn: () => materialRequestService.delete(Number(id)),

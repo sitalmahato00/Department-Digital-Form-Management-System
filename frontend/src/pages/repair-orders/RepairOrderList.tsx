@@ -44,7 +44,7 @@ export function RepairOrderList() {
           className="btn-secondary px-2 py-1 text-xs">{t('common.view')}</button>
         <button onClick={(e) => { e.stopPropagation(); navigate(`/repair-orders/${item.id}/edit`) }}
           className="btn-secondary px-2 py-1 text-xs"><Edit className="h-3 w-3" /></button>
-        <button onClick={(e) => { e.stopPropagation(); repairOrderService.printPdf(item.id) }}
+        <button onClick={(e) => { e.stopPropagation(); navigate(`/repair-orders/${item.id}?print=1`) }}
           className="btn-secondary px-2 py-1 text-xs"><Printer className="h-3 w-3" /></button>
         <button onClick={(e) => { e.stopPropagation(); setDeleteId(item.id) }}
           className="btn-secondary px-2 py-1 text-xs text-red-600"><Trash2 className="h-3 w-3" /></button>

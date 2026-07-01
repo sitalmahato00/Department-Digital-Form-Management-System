@@ -55,7 +55,7 @@ export function MaterialRequestList() {
           <Edit className="h-3 w-3" />
         </button>
         <button 
-          onClick={(e) => { e.stopPropagation(); materialRequestService.printPdf(item.id) }}
+          onClick={(e) => { e.stopPropagation(); navigate(`/material-requests/${item.id}?print=1`) }}
           className="btn-secondary px-2 py-1 text-xs"
           title="Print"
         >
