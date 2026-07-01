@@ -350,17 +350,15 @@ export function MaterialRequestPrintForm({ form }: Props) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((item, idx) => (
+              {items.map((item, idx) => (
                 <tr key={idx}>
-                  <td className="mc1">{item ? idx + 1 : ''}</td>
-                  <td className="mc2">
-                    {item ? item.category ?? '-' : ''}
-                  </td>
-                  <td className="mc3">{item?.item_name ?? ''}</td>
-                  <td className="mc4">{item?.specification ?? ''}</td>
-                  <td className="mc5">{item?.unit ?? ''}</td>
-                  <td className="mc6">{item ? item.quantity : ''}</td>
-                  <td className="mc7">{item?.remarks ?? ''}</td>
+                  <td className="mc1">{idx + 1}</td>
+                  <td className="mc2">{item.category ?? '-'}</td>
+                  <td className="mc3">{item.item_name}</td>
+                  <td className="mc4">{item.specification ?? ''}</td>
+                  <td className="mc5">{item.unit ?? ''}</td>
+                  <td className="mc6">{item.quantity}</td>
+                  <td className="mc7">{item.remarks ?? ''}</td>
                 </tr>
               ))}
             </tbody>
