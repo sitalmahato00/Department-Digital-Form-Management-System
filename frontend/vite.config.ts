@@ -10,6 +10,13 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    // Output built files into Laravel's public/ directory so the web server
+    // serves index.html (and assets/) directly from the document root.
+    outDir: path.resolve(__dirname, '../public'),
+    emptyOutDir: false, // Don't wipe public/ — it contains Laravel's index.php etc.
+    assetsDir: 'assets',
+  },
   server: {
     // bind to network so websocket can accept HMR connections from the browser
     host: true,
