@@ -6,7 +6,7 @@ Route::get('/', function () {
     $indexPath = public_path('build/index.html');
 
     if (file_exists($indexPath)) {
-        return response()->file($indexPath);
+        return redirect('/login');
     }
 
     return view('deployed');
