@@ -3,13 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $indexPath = public_path('build/index.html');
-
-    if (file_exists($indexPath)) {
-        return redirect('/login');
-    }
-
-    return view('deployed');
+    return redirect('/login');
 });
 
 Route::get('/{any}', function () {
