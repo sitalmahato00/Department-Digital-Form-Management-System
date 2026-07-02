@@ -1,0 +1,189 @@
+import { useParams, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { materialRequestService } from '@/services/material-request.service'
+import { MaterialRequestPrintForm } from '@/components/forms/MaterialRequestPrintForm'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { t } from '@/i18n'
+import { formatBsDate } from '@/lib/utils'
+import { ArrowLeft, Printer, FileDown, Copy, Edit, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { Approval } from '@/types'
+
+export function MaterialRequestDetail() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [showDelete, setShowDelete] = useState(false)
+
+  const { data: form, isLoading } = useQuery({
+    queryKey: ['material-request', id],
+    queryFn: () => materialRequestService.getById(Number(id)),
+    enabled: !!id,
+  })
+
+  useEffect(() => {
+    if (form && new URLSearchParams(window.location.search).get('print') === '1') {
+      setTimeout(() => window.print(), 300)
+    }
+  }, [form])
+
+  const deleteMutation = useMutation({
+    mutationFn: () => materialRequestService.delete(Number(id)),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['material-requests'] })
+      navigate('/material-requests')
+    },
+  })
+
+  if (isLoading) {
+    return <div className="flex h-64 items-center justify-center text-muted">{t('common.loading')}</div>
+  }
+
+  if (!form) {
+    return <div className="flex h-64 items-center justify-center text-muted">{t('common.noData')}</div>
+  }
+
+  return (
+    <div className="space-y-6">
+
+      {/* ── Action bar (hidden when printing) ── */}
+      <div className="flex items-center justify-between print:hidden">
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate('/material-requests')} className="btn-secondary">
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <div>
+            <h1 className="page-title">{form.request_number}</h1>
+            <p className="page-subtitle">
+              <StatusBadge status={form.status} />
+              <span className="ml-2">{formatBsDate(form.date_bs)}</span>
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {form.status === 'draft' && (
+            <button
+              onClick={() => navigate(`/material-requests/${id}/edit`)}
+              className="btn-primary gap-2"
+            >
+              <Edit className="h-4 w-4" />
+              {t('common.edit')}
+            </button>
+          )}
+          <button
+            onClick={() => setShowDelete(true)}
+            className="btn-secondary gap-2 text-red-600"
+          >
+            <Trash2 className="h-4 w-4" />
+            {t('common.delete')}
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="btn-secondary gap-2"
+          >
+            <Printer className="h-4 w-4" />
+            {t('materialRequest.print')}
+          </button>
+          <button
+            onClick={() => materialRequestService.downloadPdf(Number(id))}
+            className="btn-secondary gap-2"
+          >
+            <FileDown className="h-4 w-4" />
+            {t('materialRequest.downloadPdf')}
+          </button>
+          <button
+            onClick={() => materialRequestService.duplicate(Number(id))}
+            className="btn-secondary gap-2"
+          >
+            <Copy className="h-4 w-4" />
+            {t('materialRequest.duplicate')}
+          </button>
+        </div>
+      </div>
+
+      {/* ── Pixel-perfect paper form (visible on screen + in print) ── */}
+      <MaterialRequestPrintForm form={form} />
+
+      {/* ── Sidebar details (hidden when printing) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 print:hidden">
+        <div className="lg:col-span-2" />
+        <div className="space-y-6">
+          <div className="card">
+            <div className="card-header">
+              <h2 className="text-lg font-semibold">विवरण</h2>
+            </div>
+            <div className="card-body space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted">भाग संख्या:</span>
+                <span className="font-medium">{form.request_number}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted">मिति:</span>
+                <span className="font-medium">{formatBsDate(form.date_bs)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted">भाग गर्ने:</span>
+                <span className="font-medium">{form.user?.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted">विभाग:</span>
+                <span className="font-medium">{form.department?.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted">स्थिति:</span>
+                <StatusBadge status={form.status} />
+              </div>
+            </div>
+          </div>
+
+          {form.approvals && form.approvals.length > 0 && (
+            <div className="card">
+              <div className="card-header">
+                <h2 className="text-lg font-semibold">अनुमोदन</h2>
+              </div>
+              <div className="card-body space-y-3">
+                {form.approvals.map((approval: Approval) => (
+                  <div key={approval.id} className="rounded-lg border p-3 text-sm">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-medium">{approval.user?.name}</span>
+                      <StatusBadge status={approval.status} />
+                    </div>
+                    <p className="text-xs text-muted">{approval.role}</p>
+                    {approval.remarks && (
+                      <p className="mt-1 text-gray-600">{approval.remarks}</p>
+                    )}
+                    <p className="mt-1 text-xs text-muted">{approval.date_bs}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Delete confirmation modal ── */}
+      {showDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 print:hidden">
+          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-semibold mb-2">Delete Material Request</h3>
+            <p className="text-sm text-muted mb-6">
+              Are you sure you want to delete {form.request_number}? This action cannot be undone.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setShowDelete(false)} className="btn-secondary">
+                {t('common.cancel')}
+              </button>
+              <button
+                onClick={() => deleteMutation.mutate()}
+                disabled={deleteMutation.isPending}
+                className="btn-primary bg-red-600 hover:bg-red-700"
+              >
+                {deleteMutation.isPending ? t('common.loading') : t('common.delete')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
