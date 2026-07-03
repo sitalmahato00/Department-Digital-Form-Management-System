@@ -13,6 +13,7 @@
 /.zed
 /auth.json
 /node_modules
+frontend/node_modules
 /public/*
 !/public/.htaccess
 !/public/index.php
