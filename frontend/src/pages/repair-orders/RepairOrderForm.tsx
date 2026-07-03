@@ -138,12 +138,12 @@ export function RepairOrderForm() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <button onClick={() => navigate('/repair-orders')} className="btn-secondary">
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => navigate('/repair-orders')} className="btn-secondary shrink-0">
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="page-title">{isEdit ? t('repairOrder.edit') : t('repairOrder.create')}</h1>
+          <h1 className="page-title text-lg sm:text-2xl">{isEdit ? t('repairOrder.edit') : t('repairOrder.create')}</h1>
         </div>
       </div>
 
@@ -192,11 +192,11 @@ export function RepairOrderForm() {
           itemsCount={fields.length}
         />
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={() => navigate('/repair-orders')} className="btn-secondary">
             {t('common.cancel')}
           </button>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="submit" className="btn-secondary gap-2">
               <Save className="h-4 w-4" />
               {t('repairOrder.save')}
@@ -213,11 +213,11 @@ export function RepairOrderForm() {
               <>
                 <button type="button" className="btn-secondary gap-2">
                   <Printer className="h-4 w-4" />
-                  {t('repairOrder.print')}
+                  <span className="hidden sm:inline">{t('repairOrder.print')}</span>
                 </button>
                 <button type="button" onClick={() => repairOrderService.downloadPdf(Number(id))} className="btn-secondary gap-2">
                   <FileDown className="h-4 w-4" />
-                  {t('repairOrder.downloadPdf')}
+                  <span className="hidden sm:inline">{t('repairOrder.downloadPdf')}</span>
                 </button>
               </>
             )}

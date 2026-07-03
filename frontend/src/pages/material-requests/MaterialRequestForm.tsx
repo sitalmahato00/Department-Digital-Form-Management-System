@@ -166,20 +166,21 @@ export function MaterialRequestForm() {
       )}
 
       {/* Action bar */}
-      <div className="flex items-center justify-between mb-4 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 print:hidden">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/material-requests')} className="btn-secondary">
+          <button onClick={() => navigate('/material-requests')} className="btn-secondary shrink-0">
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <h1 className="page-title">{isEdit ? t('materialRequest.edit') : t('materialRequest.create')}</h1>
+          <h1 className="page-title text-lg sm:text-2xl">{isEdit ? t('materialRequest.edit') : t('materialRequest.create')}</h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => navigate('/material-requests')} className="btn-secondary text-sm">
             रद्द गर्नुहोस्
           </button>
           <button type="button" onClick={handleSubmit(onSave)} disabled={mutation.isPending} className="btn-secondary gap-2 text-sm">
             <Save className="h-4 w-4" />
-            ड्राफ्ट बचाउनुहोस्
+            <span className="hidden sm:inline">ड्राफ्ट बचाउनुहोस्</span>
+            <span className="sm:hidden">बचाउनुहोस्</span>
           </button>
           <button type="button" onClick={handleSubmit(onSubmit)} disabled={submitMutation.isPending} className="btn-primary gap-2 text-sm">
             <Send className="h-4 w-4" />

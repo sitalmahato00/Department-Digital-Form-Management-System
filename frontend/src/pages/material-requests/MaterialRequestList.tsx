@@ -74,14 +74,14 @@ export function MaterialRequestList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">{t('materialRequest.title')}</h1>
           <p className="page-subtitle">{t('app.subtitle')}</p>
         </div>
         <button
           onClick={() => setShowFormSelector(true)}
-          className="btn-primary gap-2 flex items-center"
+          className="btn-primary gap-2 flex items-center shrink-0"
         >
           <Plus className="h-5 w-5" />
           <span>नयाँ फारम</span>

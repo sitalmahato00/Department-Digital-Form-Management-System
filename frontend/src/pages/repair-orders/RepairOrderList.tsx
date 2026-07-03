@@ -54,14 +54,14 @@ export function RepairOrderList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">{t('repairOrder.title')}</h1>
           <p className="page-subtitle">{t('app.subtitle')}</p>
         </div>
         <button
           onClick={() => navigate('/repair-orders/create')}
-          className="btn-primary gap-2"
+          className="btn-primary gap-2 shrink-0"
         >
           <Plus className="h-4 w-4" />
           {t('repairOrder.create')}

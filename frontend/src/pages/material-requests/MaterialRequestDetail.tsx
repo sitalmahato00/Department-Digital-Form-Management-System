@@ -47,56 +47,41 @@ export function MaterialRequestDetail() {
     <div className="space-y-6">
 
       {/* ── Action bar (hidden when printing) ── */}
-      <div className="flex items-center justify-between print:hidden">
-        <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/material-requests')} className="btn-secondary">
+      <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/material-requests')} className="btn-secondary shrink-0">
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="page-title">{form.request_number}</h1>
-            <p className="page-subtitle">
+            <h1 className="page-title text-lg sm:text-2xl">{form.request_number}</h1>
+            <p className="page-subtitle flex flex-wrap items-center gap-2">
               <StatusBadge status={form.status} />
-              <span className="ml-2">{formatBsDate(form.date_bs)}</span>
+              <span>{formatBsDate(form.date_bs)}</span>
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {form.status === 'draft' && (
-            <button
-              onClick={() => navigate(`/material-requests/${id}/edit`)}
-              className="btn-primary gap-2"
-            >
+            <button onClick={() => navigate(`/material-requests/${id}/edit`)} className="btn-primary gap-2">
               <Edit className="h-4 w-4" />
-              {t('common.edit')}
+              <span className="hidden sm:inline">{t('common.edit')}</span>
             </button>
           )}
-          <button
-            onClick={() => setShowDelete(true)}
-            className="btn-secondary gap-2 text-red-600"
-          >
+          <button onClick={() => setShowDelete(true)} className="btn-secondary gap-2 text-red-600">
             <Trash2 className="h-4 w-4" />
-            {t('common.delete')}
+            <span className="hidden sm:inline">{t('common.delete')}</span>
           </button>
-          <button
-            onClick={() => window.print()}
-            className="btn-secondary gap-2"
-          >
+          <button onClick={() => window.print()} className="btn-secondary gap-2">
             <Printer className="h-4 w-4" />
-            {t('materialRequest.print')}
+            <span className="hidden sm:inline">{t('materialRequest.print')}</span>
           </button>
-          <button
-            onClick={() => materialRequestService.downloadPdf(Number(id))}
-            className="btn-secondary gap-2"
-          >
+          <button onClick={() => materialRequestService.downloadPdf(Number(id))} className="btn-secondary gap-2">
             <FileDown className="h-4 w-4" />
-            {t('materialRequest.downloadPdf')}
+            <span className="hidden sm:inline">{t('materialRequest.downloadPdf')}</span>
           </button>
-          <button
-            onClick={() => materialRequestService.duplicate(Number(id))}
-            className="btn-secondary gap-2"
-          >
+          <button onClick={() => materialRequestService.duplicate(Number(id))} className="btn-secondary gap-2">
             <Copy className="h-4 w-4" />
-            {t('materialRequest.duplicate')}
+            <span className="hidden sm:inline">{t('materialRequest.duplicate')}</span>
           </button>
         </div>
       </div>

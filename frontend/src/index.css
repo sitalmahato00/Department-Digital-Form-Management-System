@@ -18,6 +18,9 @@
   body {
     @apply bg-gray-50 text-gray-900 antialiased;
   }
+
+  /* On mobile, the sidebar is a drawer — no offset needed */
+  /* The lg:ml-64 / lg:ml-16 utility classes handle desktop offset */
 }
 
 /* ── Global print rules ── */
